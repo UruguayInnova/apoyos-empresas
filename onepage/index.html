@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apoyos públicos para tu empresa · Uruguay Innova</title>
+<meta name="claude:search" content="One page de «Apoyos a empresas» de Uruguay Innova (U+I) centrada en la empresa: portada «¿Qué necesita tu empresa?» con fotos de pymes, ocho necesidades escritas como problemas de la empresa (necesito financiamiento, quiero vender afuera…) con lo que se puede pedir hoy y panel de apoyos, y próximas fechas. Las instituciones aparecen solo como dato dentro de cada apoyo. Sin buscador, sin asesor, sin gráfico circular.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1a2d66">
+<meta name="description" content="Los apoyos públicos para pymes uruguayas en una sola página: qué podés pedir hoy según lo que querés lograr.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Inter+Tight:wght@300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#explorar">Ir a elegir lo que necesitás</a>
+
+<header class="hd" id="hd">
+  <a class="brand" href="#top" aria-label="Uruguay Innova, Apoyos a empresas: volver arriba"><img src="img/u-mas-i.svg" alt="" width="81" height="26"><span class="brand-t">Uruguay Innova<br><b>Apoyos a empresas</b></span></a>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#explorar">Qué necesitás</a>
+    <a href="#fechas">Fechas</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero-b">
+      <div class="hero-in">
+        <h1 id="h1">¿Qué necesita <span class="g">tu empresa?</span></h1>
+        <p class="lede">Financiar tu empresa, sumar tecnología, capacitar a tu equipo, vender afuera. Elegí qué necesitás y te mostramos qué apoyo público podés pedir hoy.</p>
+        <div class="hero-cta">
+          <a class="btn warm" href="#explorar">Elegir lo que necesito</a>
+          <p class="live"><b id="n-open">45</b> apoyos abiertos hoy</p>
+        </div>
+      </div>
+      <div class="hero-ph" aria-hidden="true">
+        <figure class="ph-main"><img src="img/marroquineria.webp" alt="" width="1600" height="900" fetchpriority="high"></figure>
+        <figure class="ph-oval"><img src="img/aceite-s.webp" alt="" width="720" height="405"></figure>
+      </div>
+      <p class="ph-cap" aria-hidden="true">Imágenes ilustrativas</p>
+    </div>
+  </section>
+
+  <div id="explorar-slot"></div>
+
+  <section class="sec fechas" id="fechas" aria-labelledby="h-fechas">
+    <div class="wrap">
+      <div class="fechas-h">
+        <div class="sec-h" data-reveal>
+          <h2 id="h-fechas">Qué abre y <span class="g">qué cierra</span></h2>
+          <p class="lede">Los próximos meses. Las fechas <span class="tag-est">Estimada</span> repiten la ventana del año anterior y no están confirmadas.</p>
+        </div>
+        <figure class="fechas-ph" aria-hidden="true" data-reveal><img src="img/carpinteria-s.webp" alt="" width="720" height="405" loading="lazy"></figure>
+      </div>
+      <ol class="ag" id="ag"></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cta">
+      <p>Empezá por lo que <b>necesita tu empresa</b>.</p>
+      <a class="btn warm" href="#explorar">Elegir lo que necesito</a>
+    </div>
+    <div class="foot-g">
+      <div>
+        <img class="foot-logo" src="img/u-mas-i.svg" alt="Uruguay Innova" width="81" height="26">
+        <p>Prototipo navegable. No es un sitio oficial ni recibe postulaciones: cada apoyo se tramita en la web de la institución que lo ofrece.</p>
+      </div>
+      <div>
+        <p><b>Datos al</b> <span data-corte>—</span>.</p>
+        <p data-origen></p>
+      </div>
+      <div>
+        <p><b>Fuentes:</b> sitios y bases oficiales de ANDE, ANII, INACOOP, INEFOP, INIA, LATU, MIEM y Uruguay XXI, enlazadas en cada apoyo. Fotos: imágenes ilustrativas.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="core.js"></script>
+<script src="explorar.js"></script>
+</body>
+</html>
