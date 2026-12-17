@@ -229,7 +229,28 @@ const FOTO = { arrancar: ['marroquineria', 'cosmetica', 'indumentaria'], financi
 /* instrumentos sectoriales: la foto muestra ese sector (sector único de la fuente o el nombre del instrumento) */
 const FOTO_SEC = [[/artesan|cuero|marroquin/, 'marroquineria'], [/textil|indumentaria|\bmoda\b/, 'indumentaria'], [/turismo|alimentos y bebidas/, 'cafe'], [/agropecuario|agtech|cultivar|innovagro/, 'aceite'], [/forestal maderero|madera/, 'carpinteria'], [/software|tic\b|audiovisual|videojuego/, 'software'], [/metalmecanica/, 'metalurgica'], [/cosmetic/, 'cosmetica']];
 const fotoSec = l => { const sec = String(l.sector || ''); const t = norm((sec.includes(';') ? '' : sec) + ' ' + l.ins + ' ' + (l.lin || '')); const m = FOTO_SEC.find(([r]) => r.test(t)); return m ? `img/f/${m[1]}.webp` : ''; };
-const fotoDe = (l, avoid = []) => { const fs = fotoSec(l); if (fs) return fs; const c = CAT_ORD.find(k => CAT[k].nec.some(n => (l.nec || []).includes(n))) || 'innovar'; const h = [...String(l.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0); const f = FOTO[c], r = [...f.slice(h % f.length), ...f.slice(0, h % f.length)]; return `img/f/${r.find(x => !avoid.includes(`img/f/${x}.webp`)) || r[0]}.webp`; };
+/* foto por programa: la escena más cercana a lo que hace cada programa (las fotos son ilustrativas) */
+const FOTO_PROG = {
+  'Activa Turismo': ['f/cafe', 'f/aceite'], 'Apoyo a la industria de videojuegos': ['f/software', 'u-software'], 'Avanza Mypes': ['f/carpinteria', 'f/metalurgica'],
+  'CONVERGE': ['f/aceite', 'f/producto'], 'Capacitación Estándar': ['f/arquitectura', 'f/textil'], 'Cashback para Inversiones en Adecuación Tecnológica': ['u-robotica', 'f/producto'],
+  'Certificados de Eficiencia Energética': ['u-industria', 'f/metalurgica'], 'Circulares': ['f/textil', 'f/producto'], 'Crédito Fiscal I+D': ['u-robotica', 'f/producto'],
+  'Desafíos Tecnológicos Antel': ['f/software', 'u-software'], 'FONDES-INACOOP': ['f/carpinteria', 'f/textil'], 'Facilitación Financiera': ['f/arquitectura', 'u-software'],
+  'Fondo Industrial': ['f/metalurgica', 'u-soldadura'], 'Fondo Innovagro': ['f/aceite', 'f/producto'], 'Fondo ReValora': ['f/producto', 'f/textil'],
+  'Fondo Sectorial de Energía': ['u-industria', 'u-robotica'], 'Fondo de Promoción de Tecnologías Agropecuarias (FPTA)': ['f/aceite', 'u-robotica'],
+  'Fortalecimiento de capacidades empresariales para el sector audiovisual ACAU-ANDE': ['u-software', 'f/software'], 'IDA': ['f/arquitectura', 'u-software'],
+  'INCUBACOOP': ['f/producto', 'f/cosmetica'], 'Incorporación de Nuevas Competencias': ['f/textil', 'f/arquitectura'], 'Modo Digital': ['f/software', 'u-software'],
+  'Mujeres que Transforman': ['f/cosmetica', 'f/indumentaria'], 'Mype Exporta': ['f/aceite', 'f/cafe'], 'Premio Nacional de Eficiencia Energética': ['u-industria', 'f/metalurgica'],
+  'Premio Uruguay Circular': ['f/textil', 'f/producto'], 'Prodiseño': ['f/indumentaria', 'f/marroquineria'], 'Programa Crédito Dirigido': ['f/carpinteria', 'f/metalurgica'],
+  'Programa Nacional de Idiomas': ['u-software', 'f/arquitectura'], 'Programa de Adecuación Tecnológica': ['u-robotica', 'f/metalurgica'],
+  'Programa de Apoyo Integral a Emprendimientos (PAIE)': ['f/marroquineria', 'f/cosmetica'], 'Programa de Mejora de Gestión': ['f/carpinteria', 'f/arquitectura'],
+  'Programa de desarrollo de proveedores nacionales de UPM': ['u-industria', 'f/carpinteria'], 'Proyectos de Inversión Cooperativos': ['u-soldadura', 'f/metalurgica'],
+  'Redes Empresariales de Talento (RET)': ['f/producto', 'f/arquitectura'], 'Redes empresariales': ['f/arquitectura', 'f/producto'], 'SEMILLA ANDE': ['f/cosmetica', 'f/marroquineria'],
+  'SiGa Innovación': ['f/producto', 'u-robotica'], 'SprintUy - Atracción de emprendedores': ['f/software', 'u-software'], 'Subite': ['f/metalurgica', 'u-industria'],
+  'Trabajos en Espacios Públicos – IM/INACOOP': ['f/carpinteria', 'f/textil'], 'Transforma Territorio': ['f/aceite', 'f/cafe'], 'Uruguay al Mundo': ['f/cafe', 'f/aceite'],
+  'Validación de Ideas de Negocios (VIN)': ['f/producto', 'f/cosmetica']
+};
+const FOTO_LIN = { 'LIN-4B3BA6C9': ['f/software', 'u-software'], 'LIN-856EFC36': ['f/software', 'u-software'], 'LIN-B1F71209': ['f/textil', 'f/carpinteria'] };
+const fotoDe = (l, avoid = []) => { const fp = FOTO_LIN[l.id] || FOTO_PROG[l.ins]; if (fp) { const ps = fp.map(x => `img/${x}.webp`); return ps.find(x => !avoid.includes(x)) || ps[0]; } const fs = fotoSec(l); if (fs) return fs; const c = CAT_ORD.find(k => CAT[k].nec.some(n => (l.nec || []).includes(n))) || 'innovar'; const h = [...String(l.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0); const f = FOTO[c], r = [...f.slice(h % f.length), ...f.slice(0, h % f.length)]; return `img/f/${r.find(x => !avoid.includes(`img/f/${x}.webp`)) || r[0]}.webp`; };
 /* una frase de resumen: la primera oración completa del resumen (nunca cortada a mitad de palabra) */
 const frase = l => { let m = String(l.res || '').trim().split(/(?<=[.;:])\s/)[0].replace(/[.;:]$/, ''); if (m.length > 150) { const k = m.lastIndexOf(',', 150); if (k > 60) m = m.slice(0, k); } const o = m.lastIndexOf('('); if (o > m.lastIndexOf(')')) m = m.slice(0, o).trim(); return m.replace(/[,\s]+$/, ''); };
 /* estado claro de cada apoyo: Abierto / Abre pronto / Cerrado + fechas de apertura y cierre */
@@ -276,6 +297,9 @@ function paraDe(l) {
   const t = norm(l.res || '');
   return PARA_T.map(([r, w]) => [t.search(r), w]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]).map(x => x[1]).filter((w, i, a) => a.indexOf(w) === i).slice(0, 2).filter((w, i, a) => !(i && a[0].includes(' y ')));
 }
+/* título orientado a la empresa (campo tit: qué podés hacer) y, debajo, qué te dan y cuánto */
+const titEmp = l => l.tit ? esc(l.tit) : titular(l);
+const titSub = (l, tag = 'span') => l.tit ? `<${tag} class="of-sub">${titular(l)}</${tag}>` : '';
 const titular = l => {
   const a = topeDe(l), o = otorga(l);
   if (a) return `${esc(o)} <span class="of-amt">de hasta ${esc(a)}</span>`;
@@ -287,8 +311,8 @@ const titular = l => {
 function ofItem(l, k = 0, tag = 'li') {
   const t = timing(l);
   return `<${tag} class="of" style="--k:${Math.min(k, 12)}"><a class="of-a" href="#/apoyo/${encodeURIComponent(l.id)}">
-    <span class="of-tt">${titular(l)}</span>
-    ${l.res ? `<span class="of-res">${esc(frase(l))}</span>` : ''}
+    <span class="of-tt">${titEmp(l)}</span>${titSub(l)}
+    ${l.res && !l.tit ? `<span class="of-res">${esc(frase(l))}</span>` : ''}
     <span class="of-top of-st">${estHTML(l)}</span>
     <span class="of-ft"><span class="of-who"><b>${nameOf(l)}</b><span class="of-inst">${esc(sig(l.inst))}</span></span><span class="cz-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
   </a></${tag}>`;
@@ -298,8 +322,8 @@ function ofItem(l, k = 0, tag = 'li') {
 function card(l, why, k = 0) {
   const t = timing(l);
   return `<li class="card" style="--k:${Math.min(k, 10)}">
-    <h3 class="of-tt">${titular(l)}</h3>
-    ${l.res ? `<p class="of-res">${esc(frase(l))}</p>` : ''}
+    <h3 class="of-tt">${titEmp(l)}</h3>${titSub(l, 'p')}
+    ${l.res && !l.tit ? `<p class="of-res">${esc(frase(l))}</p>` : ''}
     <div class="of-top of-st">${estHTML(l)}</div>
     ${why && why.length ? `<div class="why"><b>Por qué te lo recomendamos</b><ul>${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
     <div class="of-ft card-ft"><p class="of-who"><a href="#/apoyo/${encodeURIComponent(l.id)}">${nameOf(l)}</a><span class="of-inst">${esc(sig(l.inst))}</span></p><span class="cz-go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
@@ -312,7 +336,8 @@ function parse() {
   const [path, qs] = h.split('?');
   return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), q: new URLSearchParams(qs || '') };
 }
-const VIEWS = { '': vInicio, diagnostico: vDiag, ruta: vRuta, apoyo: vFicha, agenda: vAgenda, instituciones: vInst, asesor: vAsesor, buscar: vBuscar };
+const vDiagIni = (parts, q) => { q.set('diag', ''); return vInicio(parts, q); };
+const VIEWS = { '': vInicio, diagnostico: vDiagIni, ruta: vRuta, apoyo: vFicha, agenda: vAgenda, instituciones: vInst, buscar: vBuscar };
 const NAVKEY = { '': 'inicio', ruta: 'diagnostico', apoyo: 'buscar' };
 function route() {
   const { parts, q } = parse();
@@ -557,10 +582,10 @@ function czEntries() {
 function czCard(e, i, n) {
   const l = e.l, para = paraQuienCz(l), req = (l.req || []).filter(Boolean), mas = (e.c.lineas || []).length - 1;
   return `<li class="cz-li" role="none" style="--i:${i}"><article class="cz-c" aria-labelledby="cz-h${i} cz-n${i}">
-    <div class="cz-top" style="--ph:url('${e.foto}')"><span class="plh" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h3 class="of-tt" id="cz-h${i}">${titular(l)}</h3></div>
-    ${l.res ? `<p class="of-res">${esc(frase(l))}</p>` : ''}
+    <div class="cz-top" style="--ph:url('${e.foto}')"><span class="cz-ph" aria-hidden="true" style="--v:${i % 3}"><i></i><b></b></span><h3 class="of-tt" id="cz-h${i}">${titEmp(l)}</h3>${titSub(l, 'p')}</div>
+    ${l.res && !l.tit ? `<p class="of-res">${esc(frase(l))}</p>` : ''}
     <p class="of-top of-st">${estHTML(l, e.c)}</p>
-    <dl class="cz-dl">${para ? `<div><dt>Para</dt><dd>${esc(para)}</dd></div>` : ''}${req.length ? `<div><dt>Requisito</dt><dd>${esc(req[0])}${req.length > 1 ? `<small> +${plur(req.length - 1, 'requisito', 'requisitos')}</small>` : ''}</dd></div>` : ''}</dl>
+    <dl class="cz-dl">${para ? `<div><dt>Para</dt><dd>${esc(para)}</dd></div>` : ''}${req.length && !l.tit ? `<div><dt>Requisito</dt><dd>${esc(req[0])}${req.length > 1 ? `<small> +${plur(req.length - 1, 'requisito', 'requisitos')}</small>` : ''}</dd></div>` : ''}</dl>
     <div class="cz-ft"><div><p class="cz-n" id="cz-n${i}">${esc(e.c.ins)}${mas > 0 ? `<small> y ${plur(mas, 'línea más', 'líneas más')}</small>` : ''}</p><small class="cz-in">${esc(INST[e.c.inst]?.nombre || sig(e.c.inst))}</small></div>
       <a class="cz-go" href="#/apoyo/${encodeURIComponent(l.id)}" aria-label="Ver la ficha de ${esc(e.c.ins)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <p class="vh">Tarjeta ${i + 1} de ${n + (DATA.calendario.some(c => c.tipo === 'ventanilla') ? 1 : 0)}</p>
@@ -656,17 +681,57 @@ function subsDe(c) {
 const IX_LIM = 8;
 const PLUS_SVG = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5" y="0" width="4" height="14" rx="2"/><rect x="0" y="5" width="14" height="4" rx="2"/><circle cx="7" cy="7" r="1.6"/></svg>';
 const EST_VH = { disponible: 'Abierto', proximo: 'Abre pronto', cerrado: 'Cerrado' };
+/* diagnóstico básico unido al índice: 1) qué querés lograr 2) la pregunta propia de esa necesidad
+   3) cómo te presentás 4) rubro. Los conteos de cada opción ya tienen en cuenta las respuestas anteriores;
+   una opción que daría cero queda desactivada. El rubro suma sus apoyos propios a los generales. */
+const DG_EMP = ['micro', 'pequena', 'mediana', 'grande'];
+const esArt = l => (l.perf || []).includes('artesano');
+const DG_TIPO = [
+  ['emprendimiento', 'Un emprendimiento', 'Estás arrancando o recién empezás.', l => l.perf.includes('emprendimiento')],
+  ['empresa', 'Una empresa en marcha', 'Micro, pequeña, mediana o grande, ya vendiendo.', l => l.perf.some(p => DG_EMP.includes(p))],
+  ['cooperativa', 'Una cooperativa', 'Tiene apoyos propios, además de los de empresas.', l => l.perf.includes('cooperativa') || l.perf.some(p => DG_EMP.includes(p))],
+  ['nose', 'Todavía no lo tengo claro', 'Te mostramos todo y lo afinás después.', () => true]
+];
+const DG_TIPO_C = { emprendimiento: 'Emprendimiento', empresa: 'Empresa en marcha', cooperativa: 'Cooperativa', nose: 'Sin definir' };
+const DG_RUBRO = [
+  ['gen', 'Ninguno en especial', null],
+  ['agro', 'Agro y forestal', l => /Agropecuario|Forestal/.test(l.sector || '')],
+  ['ind', 'Industria: alimentos, madera, metalmecánica', l => /Alimentos|Metalmec|Forestal maderero|Industria/.test(l.sector || '')],
+  ['tic', 'Software y TIC', l => /Software/.test(l.sector || '')],
+  ['av', 'Audiovisual y videojuegos', l => /Audiovisual/.test(l.sector || '')],
+  ['tur', 'Turismo', l => /Turismo/.test(l.sector || '')],
+  ['art', 'Artesanías', esArt],
+  ['ed', 'Editorial', l => /Editorial/.test(l.sector || '')]
+];
+const DG_RUB_C = { agro: 'Agro y forestal', ind: 'Industria', tic: 'Software y TIC', av: 'Audiovisual', tur: 'Turismo', art: 'Artesanías', ed: 'Editorial' };
+const esSect = l => !!l.sector || esArt(l);
+const dgTipoF = t => (DG_TIPO.find(x => x[0] === t) || DG_TIPO[3])[3];
+const dgSubs = c => subsDe(c);
+const dgBase = S => { const ls = byCat(S.c); if (!S.s || S.s === '*') return ls; return dgSubs(S.c).find(o => o.id === S.s)?.ls || ls; };
+const dgTipo = (S, t, r) => dgBase(S).filter(l => dgTipoF(t)(l) || (r === 'art' && esArt(l)));
+const dgOwn = (S, r) => { const f = DG_RUBRO.find(x => x[0] === r)?.[2]; return f ? dgTipo(S, S.t, r).filter(f) : []; };
+const dgGen = S => dgTipo(S, S.t).filter(l => !esSect(l));
+function dgRes(S) {
+  const own = S.r && S.r !== 'gen' ? dgOwn(S, S.r) : [];
+  const gen = dgGen(S).filter(l => !own.includes(l));
+  return { own, gen, all: [...own, ...gen] };
+}
+const dgStep = S => !S.c ? 1 : S.s == null ? 2 : S.t == null ? 3 : S.r == null ? 4 : 5;
+
 function idxHTML() {
-  const rows = CAT_ORD.map((c, i) => `<li><button type="button" class="ix-o" data-c="${c}" aria-pressed="false" aria-controls="ix-pan" tabindex="${i ? -1 : 0}"><span class="ix-p">${PLUS_SVG}</span><span class="ix-t">${esc(CAT[c].n)}</span><span class="ix-n">${byCat(c).length}<span class="vh"> instrumentos</span></span></button></li>`).join('');
+  const rows = CAT_ORD.map((c, i) => `<li><button type="button" class="ix-o" data-c="${c}" aria-pressed="false" aria-controls="ix-pan" tabindex="${i ? -1 : 0}"><span class="ix-p">${PLUS_SVG}</span><span class="ix-t">${esc(CAT[c].n)}</span><span class="ix-n">${byCat(c).length}<span class="vh"> apoyos</span></span></button></li>`).join('');
   return `
     <section class="sec ix-sec" aria-labelledby="h-eco" id="rueda">
       <div class="wrap">
-        <div class="ix-h" data-reveal><h2 id="h-eco"><span class="g">¿Qué necesita</span> tu empresa?</h2><p class="lede serif">Empezá por lo que querés lograr. Nosotros te decimos quién lo ofrece.</p></div>
+        <div class="ix-h" data-reveal><h2 id="h-eco"><span class="g">¿Qué necesita</span> tu empresa?</h2><p class="lede serif">Empezá por lo que querés lograr. Con cuatro preguntas cortas te mostramos qué apoyos te sirven y quién los ofrece.</p></div>
         <div class="ix" id="ix">
-          <ol class="ix-l" role="toolbar" aria-label="Necesidades" aria-describedby="ix-keys">${rows}</ol>
+          <div class="ix-lw">
+            <p class="ix-k" id="ix-l1"><span>1 de 4</span> ¿Qué querés lograr?</p>
+            <ol class="ix-l" role="toolbar" aria-labelledby="ix-l1" aria-describedby="ix-keys">${rows}</ol>
+          </div>
           <div class="ix-pan" id="ix-pan" tabindex="-1"></div>
         </div>
-        <p class="vh" id="ix-keys">Flechas para moverte entre necesidades, Enter para elegir.</p>
+        <p class="vh" id="ix-keys">Flechas para moverte entre las opciones, Enter para elegir.</p>
         <p class="vh" role="status" id="ix-st"></p>
       </div>
     </section>`;
@@ -674,58 +739,132 @@ function idxHTML() {
 function idxInit(app, q) {
   const root = $('#ix', app); if (!root) return;
   const ob = $$('.ix-o', root), pan = $('#ix-pan', root);
-  const S = { c: null, sub: null, f: 'hoy', all: false };
+  const S = { c: null, s: null, t: null, r: null, skipR: false, all: false };
+  const E = 'cubic-bezier(.2,0,0,1)';
   const mob = () => matchMedia('(max-width:899px)').matches;
   const pli = document.createElement('li'); pli.className = 'ix-pli';
   const dock = b => { if (mob()) { pli.append(pan); b.closest('li').after(pli); } else if (pan.parentElement !== root) { root.append(pan); pli.remove(); } };
   const st = m => { $('#ix-st', app).textContent = m; };
-  const fadeIn = el => { if (!RM.matches && el) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'ease-out' }); };
   const sortL = ls => [...ls].sort((a, b) => (EST_ORD[a.est] ?? 3) - (EST_ORD[b.est] ?? 3) || (timing(a).d || 9e15) - (timing(b).d || 9e15) || a.ins.localeCompare(b.ins, 'es'));
-  const inSub = () => { const ls = byCat(S.c); if (!S.sub) return ls; return subsDe(S.c).find(x => x.id === S.sub)?.ls || ls; };
   const fechas = l => estHTML(l).replace(/<span class="es es-[^"]*">[^<]*<\/span>/, '');
-  const row = l => {
+  const enter = (nodes, { delay = 0, step = 30, max = 8, dur = 240, y = 8 } = {}) => nodes.forEach((n, i) => {
+    if (i >= max) return;
+    n.animate(RM.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: RM.matches ? 120 : dur, delay: RM.matches ? 0 : delay + i * step, easing: E, fill: 'backwards' });
+  });
+  const row = (l, own) => {
     const id = `ix-d-${esc(l.id)}`;
     return `<li class="ix-r e-${esc(l.est)}"><button type="button" class="ix-rb" aria-expanded="false" aria-controls="${id}">
-      <span class="ix-rt"><span class="ix-tt">${titular(l)}</span><span class="ix-sub">${nameOf(l)} · ${esc(sig(l.inst))}</span></span>
-      <span class="ix-st"><i aria-hidden="true"></i><span class="vh">${EST_VH[l.est] || ''}</span></span><span class="ix-ch" aria-hidden="true"></span></button>
+      <span class="ix-rt"><span class="ix-tt">${titEmp(l)}</span><span class="ix-sub">${l.tit ? `<span class="ix-ty">${titular(l)}</span> · ` : ''}${nameOf(l)} · ${esc(sig(l.inst))}${own ? ' · <b class="ix-tag">Para tu rubro</b>' : ''}</span></span>
+      <span class="ix-st"><i aria-hidden="true"></i><span>${EST_VH[l.est] || ''}</span></span><span class="ix-ch" aria-hidden="true"></span></button>
       <div class="ix-det" id="${id}" hidden>${l.res ? `<p>${esc(frase(l))}</p>` : ''}<p class="ix-f">${fechas(l)}</p><a href="#/apoyo/${encodeURIComponent(l.id)}">Ver ficha <span aria-hidden="true">→</span></a></div></li>`;
   };
-  function draw(enter) {
-    const c = S.c;
-    let h = `<p class="ix-d">${esc(CAT[c].d)}</p>`;
-    if (!S.sub) {
-      const subs = subsDe(c);
-      h += `<h3 class="ix-q" id="ix-q" tabindex="-1">${esc(SUB_Q[c])}</h3>
-        <ul class="ix-qs">${subs.map(o => `<li><button type="button" class="ix-qo" data-s="${o.id}"><span>${esc(o.t)}</span><span class="ix-n">${o.ls.length}</span></button></li>`).join('')}
-        <li><button type="button" class="ix-qo" data-s=""><span>Ver todos</span><span class="ix-n">${byCat(c).length}</span></button></li></ul>`;
+  const crd = (l, own) => `<li class="ix-c"><a href="#/apoyo/${encodeURIComponent(l.id)}">${own ? '<span class="ix-tag">Para tu rubro</span>' : ''}<span class="ix-ct">${titEmp(l)}</span>${l.tit ? `<span class="ix-cs">${titular(l)}</span>` : ''}<span class="ix-cf">${fechas(l)}</span><span class="ix-cn">${nameOf(l)} · ${esc(sig(l.inst))}</span><span class="cz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>`;
+  const subLab = () => S.s === '*' ? `Todo lo de ${CAT[S.c].n.toLowerCase()}` : dgSubs(S.c).find(o => o.id === S.s)?.t;
+  // la frase de respuestas: cada palabra vuelve a su pregunta
+  const guion = () => {
+    const p = [];
+    if (S.s != null) p.push([2, subLab()]);
+    if (S.t != null) p.push([3, DG_TIPO_C[S.t]]);
+    if (S.r != null && !S.skipR) p.push([4, S.r === 'gen' ? 'Sin rubro en especial' : DG_RUB_C[S.r]]);
+    if (!p.length) return '';
+    return `<p class="ix-gu"><span class="ix-gl">Tus respuestas</span> <b>${esc(CAT[S.c].n)}</b>${p.map(([k, t]) => ` <span aria-hidden="true">·</span> <button type="button" class="ix-gw" data-k="${k}" aria-label="Cambiar: ${esc(t)}">${esc(t)}</button>`).join('')}</p>`;
+  };
+  const opt = (k, v, t, n, help, nTxt) => `<li><button type="button" class="ix-qo" data-k="${k}" data-v="${v}"${n ? '' : ' disabled aria-disabled="true"'}><span class="ix-p">${PLUS_SVG}</span><span class="ix-ql"><span>${esc(t)}</span>${help ? `<small>${esc(help)}</small>` : ''}</span><span class="ix-n">${n ? (nTxt || n) : 'sin apoyos'}</span></button></li>`;
+  const bars = k => `<p class="ix-k"><span class="ix-bars" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i < k ? 'd' : i === k ? 'c' : ''}"></i>`).join('')}</span><span>${k > 4 ? 'Listo' : `${k} de 4`}</span></p>`;
+  const qBlock = (k, qt, sub, items, cnt) => `<div class="ix-qb">${bars(k)}<h3 class="ix-q" id="ix-q" tabindex="-1">${esc(qt)}</h3>${sub ? `<p class="ix-qh">${esc(sub)}</p>` : ''}<ul class="ix-qs">${items}</ul>${cnt != null ? `<p class="ix-cnt" aria-live="polite"><b>${cnt}</b> ${cnt === 1 ? 'apoyo' : 'apoyos'} hasta acá</p>` : ''}</div>`;
+  function html() {
+    const k = dgStep(S), c = S.c;
+    if (k === 1) return `<div class="ix-intro"><p class="ix-qh">Elegí una opción de la lista y seguimos con:</p><ol class="ix-nx"><li><span>2</span>Qué necesitás exactamente</li><li><span>3</span>Cómo te presentás</li><li><span>4</span>Tu rubro</li></ol></div>`;
+    let h = guion();
+    if (k === 2) {
+      h = `<p class="ix-d">${esc(CAT[c].d)}</p>` + h;
+      const subs = dgSubs(c);
+      h += qBlock(2, SUB_Q[c], '', subs.map(o => opt('s', o.id, o.t, o.ls.length)).join('') + opt('s', '*', `Todo lo de ${CAT[c].n.toLowerCase()}`, byCat(c).length), byCat(c).length);
+    } else if (k === 3) {
+      const n0 = dgBase(S).length;
+      h += qBlock(3, '¿Cómo te presentás?', '', DG_TIPO.map(([v, t, help]) => opt('t', v, t, dgTipo(S, v).length, help)).join(''), n0);
+    } else if (k === 4) {
+      const g = dgGen(S).length;
+      const rs = DG_RUBRO.slice(1).map(([v, t]) => [v, t, dgOwn(S, v).length]).filter(x => x[2]);
+      h += qBlock(4, '¿Trabajás en alguno de estos rubros?', `Si elegís uno, sumamos sus apoyos propios a los generales.${rs.length < DG_RUBRO.length - 1 ? ' Mostramos solo los que tienen apoyos para esto.' : ''}`,
+        opt('r', 'gen', 'Ninguno en especial', g) + rs.map(([v, t, n]) => opt('r', v, t, n, '', `+${n} ${n === 1 ? 'propio' : 'propios'}`)).join(''), dgTipo(S, S.t).length);
     } else {
-      const all = inSub(), hoy = all.filter(l => l.est === 'disponible'), pr = all.filter(l => l.est === 'proximo');
-      if (S.f === 'hoy' && !hoy.length) S.f = pr.length ? 'pronto' : 'todos';
-      const list = sortL({ hoy, pronto: pr, todos: all }[S.f]), shown = S.all ? list : list.slice(0, IX_LIM);
-      const lab = S.sub === '*' ? 'Todos' : subsDe(c).find(x => x.id === S.sub)?.t;
-      h += `<p class="ix-sel"><span>${esc(SUB_Q[c])}</span> <b id="ix-q" tabindex="-1">${esc(lab)}</b> · <button type="button" class="ix-cg">cambiar</button></p>
-        <div class="ix-fl" role="group" aria-label="Mostrar">${[['hoy', 'Para pedir hoy', hoy.length], ['pronto', 'Abre pronto', pr.length], ['todos', 'Todos', all.length]].map(([k, t, n]) => `<button type="button" data-f="${k}" aria-pressed="${S.f === k}"${n ? '' : ' disabled'}>${t} <span>${n}</span></button>`).join('')}</div>
-        <ul class="ix-rs">${shown.map(row).join('')}</ul>
-        ${list.length > shown.length ? `<button type="button" class="ix-more">Ver ${plur(list.length - shown.length, 'instrumento más', 'instrumentos más')}</button>` : ''}`;
+      const R = dgRes(S), hoy = sortL(R.all.filter(l => l.est === 'disponible')).slice(0, 3);
+      const rest = sortL(R.all.filter(l => !hoy.includes(l))), shown = S.all ? rest : rest.slice(0, IX_LIM);
+      h += `<div class="ix-res">${bars(5)}<h3 class="ix-q ix-rh" id="ix-q" tabindex="-1">${R.all.length ? `Encontramos <b>${plur(R.all.length, 'apoyo', 'apoyos')}</b> para vos` : 'No encontramos apoyos para esta combinación'}${R.own.length ? `<small> · ${R.own.length} ${R.own.length === 1 ? 'es' : 'son'} para tu rubro</small>` : ''}</h3>
+        ${hoy.length ? `<p class="ix-sh">Para pedir hoy</p><ul class="ix-cards">${hoy.map(l => crd(l, R.own.includes(l))).join('')}</ul>` : ''}
+        ${rest.length ? `<p class="ix-sh">${hoy.length ? 'Más apoyos' : 'Los apoyos'} <span>abren pronto o están cerrados por ahora</span></p><ul class="ix-rs">${shown.map(l => row(l, R.own.includes(l))).join('')}</ul>` : ''}
+        ${rest.length > shown.length ? `<button type="button" class="ix-more">Ver ${plur(rest.length - shown.length, 'apoyo más', 'apoyos más')}</button>` : ''}
+        <p class="ix-end"><button type="button" class="ix-cp">Copiar enlace a este resultado</button></p></div>`;
     }
-    pan.innerHTML = h;
-    if (enter) fadeIn(pan);
-    $$('.ix-qo', pan).forEach(b => b.addEventListener('click', () => { S.sub = b.dataset.s || '*'; S.f = 'hoy'; S.all = false; draw(true); $('#ix-q', pan).focus({ preventScroll: true }); st(`${plur(inSub().length, 'instrumento', 'instrumentos')}.`); }));
-    $('.ix-cg', pan)?.addEventListener('click', () => { S.sub = null; draw(true); $('#ix-q', pan).focus({ preventScroll: true }); });
-    $$('[data-f]', pan).forEach(b => b.addEventListener('click', () => { S.f = b.dataset.f; S.all = false; draw(false); fadeIn($('.ix-rs', pan)); $(`[data-f="${S.f}"]`, pan).focus({ preventScroll: true }); }));
-    $('.ix-more', pan)?.addEventListener('click', () => { S.all = true; draw(false); $$('.ix-rb', pan)[IX_LIM]?.focus(); });
-    $$('.ix-rb', pan).forEach(b => b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true', d = $('#' + CSS.escape(b.getAttribute('aria-controls')), pan); b.setAttribute('aria-expanded', open); d.hidden = !open; b.closest('.ix-r').classList.toggle('open', open); if (open) fadeIn(d); }));
+    return h;
   }
-  function select(c, opt = {}) {
+  let pend;
+  function draw(how = 'enter', fly) {
+    clearTimeout(pend);
+    pan.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    pan.innerHTML = html();
+    const k = dgStep(S);
+    if (how !== 'still') {
+      enter([...$$(fly ? '.ix-d,.ix-k,.ix-q,.ix-qh' : '.ix-d,.ix-gu,.ix-k,.ix-q,.ix-qh', pan)], { dur: 200, step: 0, max: 9 });
+      if (fly) { const w = $(`.ix-gw[data-k="${fly.k}"]`, pan); if (w) { const l = w.getBoundingClientRect(), sc = fly.r.height / Math.max(1, l.height);
+        w.style.transformOrigin = 'left top';
+        w.animate([{ transform: `translate(${fly.r.left - l.left}px,${fly.r.top - l.top}px) scale(${Math.min(1.25, Math.max(.8, sc))})`, textDecorationColor: 'transparent' }, { transform: 'none', textDecorationColor: 'transparent', offset: .8 }, { transform: 'none' }], { duration: 380, easing: E });
+        $$('.ix-gw', pan).forEach(x => { if (x !== w) x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 200 }); }); } }
+      if (k < 5) enter($$('.ix-qs li', pan), { delay: 80 });
+      else { const cs = $$('.ix-cards .ix-c', pan); enter(cs, { delay: 80, step: 0, dur: 220, y: 6 }); enter($$('.ix-r', pan), { delay: 120, step: 40, max: 6, dur: 220, y: 6 }); }
+    }
+    wire();
+    if (how === 'enter' || how === 'focus') { const qh = $('#ix-q', pan); qh?.focus({ preventScroll: true }); const r = pan.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * .8) pan.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' }); }
+    url();
+  }
+  function wire() {
+    $$('.ix-qo', pan).forEach(b => b.addEventListener('click', () => choose(b)));
+    $$('.ix-gw', pan).forEach(b => b.addEventListener('click', () => back(+b.dataset.k)));
+    $('.ix-more', pan)?.addEventListener('click', () => { S.all = true; draw('still'); $$('.ix-rb', pan)[IX_LIM]?.focus(); });
+    $('.ix-cp', pan)?.addEventListener('click', () => { const u = location.href; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => toast('Copiamos el enlace a este resultado.'), () => toast('Copiá el enlace desde la barra del navegador.')); });
+    $$('.ix-rb', pan).forEach(b => b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true', d = $('#' + CSS.escape(b.getAttribute('aria-controls')), pan); b.setAttribute('aria-expanded', open); d.hidden = !open; b.closest('.ix-r').classList.toggle('open', open); if (open) enter([d], { dur: 160, y: 4 }); }));
+  }
+  // el estado cambia al instante; la animación solo lo acompaña (las otras opciones se apagan y entra la siguiente pregunta)
+  function choose(b) {
+    const k = b.dataset.k, v = b.dataset.v;
+    S[k] = v; S.all = false;
+    if (k === 's') { S.t = null; S.r = null; }
+    if (k === 't') { S.r = null; }
+    S.skipR = false;
+    if (S.t != null && S.r == null && DG_RUBRO.slice(1).every(([r]) => !dgOwn(S, r).length)) { S.r = 'gen'; S.skipR = true; }
+    const n = dgStep(S) === 5 ? dgRes(S).all.length : null;
+    st(n != null ? `Encontramos ${plur(n, 'apoyo', 'apoyos')}.` : `Pregunta ${dgStep(S)} de 4.`);
+    if (RM.matches) { draw('enter'); return; }
+    const fly = dgStep(S) === 4 && S.skipR ? null : { k: { s: 2, t: 3, r: 4 }[k], r: $('.ix-ql>span', b).getBoundingClientRect() };
+    $$('.ix-qo', pan).forEach(x => { if (x !== b) x.closest('li').animate([{ opacity: 1 }, { opacity: .15 }], { duration: 140, fill: 'forwards' }); });
+    b.classList.add('on');
+    clearTimeout(pend); pend = setTimeout(() => { if (fly) fly.r = $('.ix-ql>span', b).getBoundingClientRect(); draw('enter', fly); }, 200);
+  }
+  function back(k) {
+    if (k === 2) { S.s = null; S.t = null; S.r = null; }
+    if (k === 3) { S.t = null; S.r = null; }
+    if (k === 4) { S.r = null; }
+    S.skipR = false; S.all = false;
+    draw('enter');
+  }
+  function url() {
+    if (!S.c) return;
+    const p = new URLSearchParams({ n: S.c });
+    if (S.s != null) p.set('s', S.s); if (S.t != null) p.set('t', S.t); if (S.r != null && !S.skipR) p.set('r', S.r);
+    const h = '#/?' + p.toString().replace(/%2A/g, '*'); if (location.hash !== h) history.replaceState(null, '', h);
+  }
+  function select(c, how = 'enter') {
     const b = ob.find(x => x.dataset.c === c); if (!b) return;
-    if (S.c === c && !mob()) return;
+    if (S.c === c && !mob()) { if (dgStep(S) > 2) back(2); return; }
     if (S.c === c && mob() && pli.isConnected) { S.c = null; b.setAttribute('aria-pressed', false); root.classList.remove('has'); pli.remove(); return; }
-    S.c = c; S.sub = null; S.f = 'hoy'; S.all = false;
+    S.c = c; S.s = null; S.t = null; S.r = null; S.skipR = false; S.all = false;
+    if (dgSubs(c).length < 2) S.s = '*';
     ob.forEach(x => x.setAttribute('aria-pressed', x === b));
     roving(b); root.classList.add('has'); dock(b);
-    draw(!opt.still);
-    st(`${CAT[c].n}: ${plur(byCat(c).length, 'instrumento', 'instrumentos')}. ${SUB_Q[c]}`);
-    const h = '#/?obj=' + c; if (location.hash !== h) history.replaceState(null, '', h);
+    draw(how);
+    st(`${CAT[c].n}. Pregunta ${dgStep(S)} de 4.`);
   }
   const roving = b => { ob.forEach(x => x.tabIndex = -1); if (b) b.tabIndex = 0; };
   ob.forEach((b, i) => {
@@ -738,10 +877,26 @@ function idxInit(app, q) {
       roving(ob[j]); ob[j].focus();
     });
   });
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const b = ob.find(x => x.dataset.c === S.c); if (b) dock(b); else if (!mob() && !S.c) select(CAT_ORD[0], { still: true }); }, 120); }, { passive: true });
-  const c0 = q && q.get('obj');
-  if (c0 && CAT[c0]) { select(c0, { still: true }); requestAnimationFrame(() => $('#rueda', app).scrollIntoView({ block: 'start' })); }
-  else if (!mob()) select(CAT_ORD[0], { still: true });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const b = ob.find(x => x.dataset.c === S.c); if (b) dock(b); else if (!mob() && !pan.isConnected) { root.append(pan); pli.remove(); } }, 120); }, { passive: true });
+  // enlace directo: #/?n=financiar&s=equipos&t=empresa&r=tur (también acepta ?obj= de antes)
+  const c0 = q && (q.get('n') || q.get('obj'));
+  const go = () => requestAnimationFrame(() => $('#rueda', app).scrollIntoView({ block: 'start' }));
+  if (c0 && CAT[c0]) {
+    select(c0, 'still');
+    const s0 = q.get('s'), t0 = q.get('t'), r0 = q.get('r');
+    if (s0 && (s0 === '*' || dgSubs(c0).some(o => o.id === s0))) {
+      S.s = s0;
+      if (t0 && DG_TIPO.some(x => x[0] === t0)) {
+        S.t = t0;
+        if (DG_RUBRO.slice(1).every(([r]) => !dgOwn(S, r).length)) { S.r = 'gen'; S.skipR = true; }
+        else if (r0 && DG_RUBRO.some(x => x[0] === r0)) S.r = r0;
+      }
+    }
+    draw('still'); go();
+  } else {
+    if (!mob()) draw('still');
+    if (q && q.get('diag') != null) go();
+  }
 }
 
 function vInicio(parts, q) {
@@ -775,10 +930,10 @@ function vInicio(parts, q) {
       <aside class="fcard" aria-labelledby="h-fc" data-reveal>
         <div class="thumb"><img src="img/u-robotica.webp" alt="" loading="lazy" width="400" height="400"></div>
         <div style="display:grid;gap:12px">
-          <h2 id="h-fc"><span class="g">Tu ruta</span> en cinco preguntas</h2>
-          <p>¿No sabés por dónde empezar? Respondé y te mostramos qué podés pedir ahora, qué abre pronto y qué conviene preparar.</p>
-          <ol class="steps5"><li>Objetivo</li><li>Tamaño</li><li>Etapa</li><li>Sector</li><li>Proyecto</li></ol>
-          <div><a class="btn plus" href="#/diagnostico?nuevo=1">Empezar el diagnóstico</a></div>
+          <h2 id="h-fc"><span class="g">Encontrá tu apoyo</span> en cuatro preguntas</h2>
+          <p>Contanos qué querés lograr, cómo te presentás y en qué rubro trabajás. Te mostramos qué podés pedir hoy y quién lo ofrece.</p>
+          <ol class="steps5"><li>Objetivo</li><li>Necesidad</li><li>Cómo te presentás</li><li>Rubro</li></ol>
+          <div><a class="btn plus" href="#/diagnostico">Empezar</a></div>
         </div>
       </aside>
     </div>
@@ -787,21 +942,7 @@ function vInicio(parts, q) {
 
     ${cabezalHTML()}
 
-    <section class="sec" aria-labelledby="h-as">
-      <div class="wrap band">
-        <div class="pills-ph" data-reveal aria-hidden="true">
-          <figure><img src="img/u-soldadura.webp" alt=""></figure>
-          <figure><img src="img/u-software.webp" alt=""></figure>
-          <figure><img src="img/u-industria.webp" alt=""></figure>
-        </div>
-        <div data-reveal>
-          <p class="kick">Acompañamiento</p>
-          <h2 id="h-as"><span class="g">¿Preferís hablar</span> con alguien?</h2>
-          <p class="lede serif" style="margin-top:12px">Te derivamos a una persona que te ayude a elegir el apoyo y preparar la postulación.</p>
-          <a class="btn warm plus" href="#/asesor">Hablar con un asesor</a>
-        </div>
-      </div>
-    </section>`,
+`,
     after(app) {
       $$('[data-ex]', app).forEach(b => b.addEventListener('click', () => { location.hash = '#/buscar?q=' + encodeURIComponent(b.dataset.ex); }));
       idxInit(app, q);
@@ -987,7 +1128,7 @@ function vBuscar(parts, q) {
   const it = text ? interpret(text) : { needs: [], toks: [] };
   if (nec && NEED[nec] && !it.needs.includes(nec)) it.needs.push(nec);
   let list = L.map(l => {
-    const hay = norm([l.ins, l.lin, l.res, l.inst, l.sector, l.mec, l.fin, l.acc, ...(l.apoyos || [])].join(' '));
+    const hay = norm([l.ins, l.lin, l.tit, l.res, l.inst, l.sector, l.mec, l.fin, l.acc, ...(l.apoyos || [])].join(' '));
     const nh = it.needs.filter(x => l.nec.includes(x));
     const th = it.toks.filter(t => hay.includes(t));
     let score = nh.length * 30 + th.length * 6 + (l.est === 'disponible' ? 3 : 0);
@@ -1027,7 +1168,7 @@ function steps(l) {
   const bases = safeUrl(l.post?.bases), ficha = safeUrl(l.post?.ficha);
   const s = [];
   s.push(['Leé las bases', bases ? 'Las bases oficiales fijan requisitos, gastos que se cubren y criterios de evaluación.' : 'Revisá la página oficial: ahí están los requisitos y las condiciones.']);
-  s.push(['Revisá si calificás', 'Usá la lista «¿Califico?» de esta página. Si te queda una duda, consultá a la institución o a un asesor.']);
+  s.push(['Revisá si calificás', 'Usá la lista «¿Califico?» de esta página. Si te queda una duda, consultá a la institución.']);
   if (l.acc === 'Acceso mediante intermediario') s.push(['Elegí un intermediario', l.ent?.length ? 'La solicitud se tramita a través de: ' + l.ent.join(', ') + '.' : 'La solicitud se tramita a través de una entidad adherida.']);
   else if (l.acc === 'Convocatoria competitiva') s.push(['Formulá el proyecto', 'Definí objetivos, actividades, presupuesto y plazo. Si hay contrapartida, prevé cómo la vas a cubrir.']);
   else s.push(['Prepará la información de tu empresa', 'Tené a mano los datos y documentos que piden las bases.']);
@@ -1057,7 +1198,7 @@ function vFicha(parts) {
   return { title: l.ins, crumbs: [['#/buscar', 'Apoyos'], ['#/apoyo/' + l.id, l.ins]], html: `
     ${pheadFoto(fotoDe(l), `<p class="kick">Ficha del instrumento · ${esc(I.nombre || l.inst)}</p>
       <h1><span class="g">${esc(l.ins)}</span></h1>
-      <p class="of-tt fi-tt">${titular(l)}</p>
+      <p class="of-tt fi-tt">${titEmp(l)}</p>${titSub(l, 'p')}
       <p class="lede serif">${esc(frase(l))}</p>
       <div class="row of-top">${estHTML(l)}</div>`)}
     <div class="wrap fi-g">
@@ -1109,7 +1250,6 @@ function vFicha(parts) {
       <aside aria-label="Acciones">
         <div class="box cta-box">
           ${ficha ? `<a class="btn warm" href="${esc(ficha)}" target="_blank" rel="noopener noreferrer">Ir a la web oficial de ${esc(l.inst)}<span class="vh"> (se abre en otra pestaña)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>` : ''}
-          <a class="btn sec2 plus" href="#/asesor?l=${encodeURIComponent(l.id)}">Hablar con un asesor</a>
           <p>La postulación se hace en el sitio de ${esc(I.nombre || l.inst)}. Este portal no recibe solicitudes.</p>
         </div>
         ${rel.length ? `<div class="box"><h2 style="font-size:18px">También abiertos para este objetivo</h2><ul class="docs">${rel.map(r => `<li><a href="#/apoyo/${encodeURIComponent(r.id)}">${esc(r.ins)}</a> <span class="muted small">· ${esc(r.inst)}</span></li>`).join('')}</ul></div>` : ''}

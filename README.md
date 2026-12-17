@@ -6,7 +6,7 @@ Prototipo estático para encontrar los apoyos públicos para empresas en Uruguay
 
 | Carpeta | Qué es |
 |---|---|
-| `/` | **Lector de necesidades**: inicio con el índice «¿Qué necesita tu empresa?» (ocho necesidades, una segunda pregunta y los instrumentos en filas), diagnóstico, buscador, agenda, fichas, instituciones y asesor. |
+| `/` | **Lector de necesidades**: inicio con «¿Qué necesita tu empresa?», un diagnóstico de cuatro preguntas (qué querés lograr, qué necesitás, cómo te presentás y rubro) que termina en los apoyos que te sirven; buscador, agenda, fichas e instituciones. |
 | `/onepage/` | Versión en una sola página. |
 
 Los datos están en `data/edicion.json` (y `onepage/data/edicion.json`). La fecha de referencia de la edición es el 15 de diciembre de 2026.
