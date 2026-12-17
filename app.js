@@ -330,6 +330,122 @@ function card(l, why, k = 0) {
   </li>`;
 }
 
+/* ---------- Por etapas: infografía del brochure «Un ecosistema de apoyos · Edición 2026» ----------
+   Textos tal como están en el brochure. Cada entrada apunta a las líneas de la base que le corresponden
+   (ids); si no hay ninguna, se dice. Dos vistas: como el brochure y con las tarjetas nuevas. */
+const ETAPAS = [
+  { k: '01', n: 'Ideación y prueba', s: 'Convertir ideas en proyectos viables.', q: 'Toda transformación empieza con una idea.', q2: 'Probá, validá y conectá conocimiento con oportunidades.', it: [
+    { n: 'Sandbox - Entornos controlados de prueba', f: 'Tecnologías emergentes', d: 'Entornos para probar nuevas tecnologías bajo supervisión y condiciones regulatorias especiales.', i: 'U+I · MIEM · AGESIC · ANII · URCDP', ids: ['LIN-2789D956'] },
+    { n: 'Servicios tecnológicos', f: '', d: 'Asistencia técnica para diseñar, desarrollar prototipos y realizar pruebas preliminares de soluciones.', i: 'LATU', ids: [] },
+    { n: 'Validación de ideas de negocio', f: 'Emprendimientos · Innovación', d: 'Apoyo económico y acompañamiento para comprobar la viabilidad comercial o técnica de una idea de negocio.', i: 'ANDE · ANII', ids: ['LIN-VIN'] },
+    { n: 'PAIE - Programa Integral de Apoyo a Emprendimientos', f: 'Emprendimientos', d: 'Capacitación y asesoramiento desde la idea a la puesta en marcha.', i: 'ANDE', ids: ['LIN-PAIE'] },
+    { n: 'Converge', f: 'AgTech · Agro · Clima', d: 'Verificación, validación en condiciones reales y difusión de soluciones digitales para el agro.', i: 'INIA · BID Lab', x: 'Apoyo: ANII.', ids: ['LIN-D747E3B6', 'LIN-B18F8491'] }] },
+  { k: '02', n: 'Investigación y desarrollo', s: 'Desarrollar conocimiento y nuevas tecnologías.', it: [
+    { n: 'Crédito Fiscal I+D', f: 'I+D', d: 'Incentivos fiscales para proyectos empresariales de investigación y desarrollo.', i: 'ANII · MEF', ids: ['LIN-543699A3'] },
+    { n: 'Fondos sectoriales - Modalidad Innovación', f: 'Agro y energía · Innovación · Ambiental*', d: 'Cofinanciamiento de proyectos de innovación para desarrollar productos, servicios y procesos en sectores estratégicos, como agro y energía.', i: 'ANII', x: 'Participan socios estratégicos, según el fondo.', ids: ['LIN-97832E8E', 'LIN-AE977AFC'] },
+    { n: 'Articulación Academia + Sector Productivo', f: 'I+D · Innovación', d: 'Cofinanciamiento de proyectos entre empresas e instituciones de investigación para resolver desafíos tecnológicos y desarrollar innovaciones.', i: 'ANII', ids: ['LIN-ED2F3465'] },
+    { n: 'I+D y servicios tecnológicos', f: 'I+D', d: 'Apoyo técnico y de laboratorio para desarrollar y validar productos, procesos y tecnologías.', i: 'LATU', ids: ['LIN-LATUID'] },
+    { n: 'Apoyo al patentamiento - Cofinanciamiento', f: 'Innovación', d: 'Cofinanciamiento para proteger invenciones y resultados de investigación mediante patentes.', i: 'ANII', ids: ['LIN-93B5BEF3'] },
+    { n: 'Apoyo al patentamiento - Descuentos y exoneraciones', f: 'Innovación', d: 'Descuentos y exoneraciones de tasas para solicitar y proteger patentes.', i: 'MIEM', ids: ['LIN-DNPI'] }] },
+  { k: '03', n: 'Puesta en marcha', s: 'Lanzar tu solución al mercado.', q: 'Del proyecto a la empresa.', q2: 'Encontrá acompañamiento para dar tus primeros pasos.', it: [
+    { n: 'Capital Semilla', f: 'Emprendimientos', d: 'Fondos no reembolsables y acompañamiento para poner en marcha o fortalecer emprendimientos.', i: 'ANDE', ids: ['LIN-133BF669'] },
+    { n: 'Emprendimientos Innovadores', f: 'Emprendimientos · Innovación · Ambiental*', d: 'Financiamiento para poner en marcha emprendimientos con productos, servicios o procesos innovadores y potencial de crecimiento.', i: 'ANII', ids: ['LIN-15384976'] },
+    { n: 'INCUBACOOP', f: 'Cooperativas', d: 'Asesoramiento y acompañamiento para crear y poner en marcha emprendimientos cooperativos.', i: 'MIEM · INACOOP · CUDECOOP', ids: ['LIN-75A46802'] },
+    { n: 'Ingenio', f: 'Base tecnológica', d: 'Acompañamiento para desarrollar el negocio y hacer crecer emprendimientos tecnológicos.', i: 'LATU', ids: ['LIN-INGENIO'] }] },
+  { k: '04', n: 'Consolidación y crecimiento', s: 'Fortalecer tu empresa y acelerar su desarrollo.', it: [
+    { n: 'SIGA', f: 'Mipymes', d: 'Garantías que respaldan a las empresas para facilitar su acceso a créditos.', i: 'MEF · CND · ANDE', ids: ['LIN-C8E48BA6', 'LIN-AB474119'] },
+    { n: 'SIGA Innovación', f: 'Mipymes · Innovación', d: 'Garantías para facilitar el acceso a créditos destinados a proyectos de innovación en productos o procesos.', i: 'MEF · ANII · ANDE', ids: ['LIN-SIGAINNO'] },
+    { n: 'Fondo Orestes Fiandra', f: 'Innovación', d: 'Crédito para financiar planes de crecimiento y expansión de empresas de perfil innovador.', i: 'ANII · BROU', x: 'Administración fiduciaria: República AFISA.', ids: ['LIN-6245C40D'] },
+    { n: 'FONDES y FRECOOP', f: 'Cooperativas', d: 'Créditos para financiar proyectos de inversión y desarrollo de cooperativas.', i: 'INACOOP', ids: ['LIN-3F9A1AC9', 'LIN-1CFBFE13', 'LIN-8046E90A', 'LIN-DA8022B5', 'LIN-54630C13'] },
+    { n: 'Fondo Industrial', f: 'Industria · Ambiental*', d: 'Fondos no reembolsables para inversiones que modernicen procesos, mejoren productos y agreguen valor en la industria.', i: 'MIEM', ids: ['LIN-B7C03BF8'] },
+    { n: 'Desarrollo Territorial', f: '', d: 'Apoyo a proyectos productivos con impacto territorial.', i: 'MIEM', ids: ['LIN-64708C5C'] },
+    { n: 'Adecuación tecnológica', f: 'Adopción tecnológica · Mipymes', d: 'Asistencia técnica y apoyo económico para identificar e implementar mejoras tecnológicas en los procesos de la empresa.', i: 'ANDE · MIEM · MGAP · MINTUR', ids: ['LIN-C6BB2CC8', 'LIN-EFC3913B'] },
+    { n: 'Herramientas para la innovación', f: 'Innovación · Ambiental*', d: 'Apoyo para contratar profesionales, expertos y consultorías, y validar ideas tecnológicas que permitan innovar.', i: 'ANII', ids: ['LIN-6BB474D5'] },
+    { n: 'Implementación de la innovación', f: 'Innovación · Ambiental*', d: 'Cofinanciamiento para desarrollar e implementar productos, servicios o procesos nuevos o significativamente mejorados.', i: 'ANII', ids: ['LIN-C9656754'] },
+    { n: 'Oportunidades Circulares', f: 'Economía circular', d: 'Asistencia técnica y financiamiento para reducir residuos, aprovechar materiales e incorporar prácticas de economía circular.', i: 'ANDE', ids: ['LIN-A3ECE6D2', 'LIN-A606F2C7'] },
+    { n: 'Programa Redes Empresariales', f: 'Mipymes', d: 'Cofinanciamiento de proyectos conjuntos entre mipymes para resolver problemas comunes y aprovechar oportunidades de negocio.', i: 'ANDE', ids: ['LIN-96D68C92'] },
+    { n: 'Certificados de Eficiencia Energética - CEE', f: 'Eficiencia energética', d: 'Reconocimiento económico por medidas implementadas que hayan generado ahorros de energía.', i: 'MIEM', ids: ['LIN-3C782B1C', 'LIN-7E3A92DB'] },
+    { n: 'Formación y capacitación', f: '', d: 'Capacitación para desarrollar las competencias de trabajadores y equipos según las necesidades de la empresa.', i: 'INEFOP', ids: ['LIN-5C0288C0', 'LIN-7396F222', 'LIN-E75AE983', 'LIN-89B0312B'] },
+    { n: 'Avanza Mypes', f: 'Industria · Micro y pequeñas · Ambiental*', d: 'Formación y asistencia técnica para mejorar la gestión, producción, innovación y comercialización de micro y pequeñas empresas industriales.', i: 'LATU · CIU', x: 'Con apoyo de MIEM y ANDE.', ids: ['LIN-49216EFA', 'LIN-F86E5B66', 'LIN-921A01F2', 'LIN-552B0CFE', 'LIN-7B1682A8'] }] },
+  { k: '05', n: 'Internacionalización y escalamiento', s: 'Llevar tu empresa más lejos.', q: 'Tu próximo mercado puede estar más lejos.', q2: 'Prepará capacidades, generá vínculos y proyectá tu empresa al mundo.', it: [
+    { n: 'Uruguay al Mundo', f: '', d: 'Asistencia técnica y fondos no reembolsables para preparar y ejecutar planes de exportación e internacionalización.', i: 'Uruguay XXI · ANDE · ANII · LATU · MIEM', ids: ['LIN-7DDCA000', 'LIN-BBF6F53C'] },
+    { n: 'Misiones y visitas', f: '', d: 'Participación en ferias, misiones y reuniones de negocios para generar contactos y oportunidades en mercados internacionales.', i: 'Uruguay XXI', ids: ['LIN-643B5F55', 'LIN-AF6D9880'] },
+    { n: 'MypeExporta', f: 'Micro y pequeñas', d: 'Capacitación y asistencia técnica personalizada para que micro y pequeñas empresas se preparen para exportar.', i: 'LATU · UEU', ids: ['LIN-915EBFDD', 'LIN-6D05A28B'] },
+    { n: 'Coinversión', f: 'Base tecnológica · Tecnologías verdes*', d: 'Inversión pública junto a inversores privados para impulsar el crecimiento y la expansión de startups.', i: 'ANII', ids: ['LIN-92122148'] }] },
+  { k: '+', n: 'Transversales en todas las etapas', s: 'Fortalecer tu empresa en cualquier momento del camino.', t: 1, it: [
+    { n: 'Voucher de transformación digital', f: 'Digitalización · Pymes', d: 'Apoyo económico y asesoramiento para planificar e implementar la transformación digital de la empresa.', i: 'ANDE · BID', ids: ['LIN-6D1D7E52', 'LIN-3871F70D'] },
+    { n: 'Adecuación tecnológica', f: 'Adopción tecnológica · Mipymes', d: 'Asistencia técnica y apoyo económico para identificar e implementar mejoras tecnológicas en los procesos de la empresa.', i: 'ANDE · MIEM · MGAP · MINTUR', ids: ['LIN-C6BB2CC8', 'LIN-EFC3913B'] },
+    { n: 'Centros Pymes', f: 'Mipymes', d: 'Asesoramiento, capacitación y asistencia técnica para mejorar la gestión y desarrollar empresas y emprendimientos en el territorio.', i: 'ANDE', ids: ['LIN-880F6C4E'] },
+    { n: 'Servicios analíticos, ensayos y certificación', f: '', d: 'Análisis, ensayos y certificación para comprobar la calidad y el cumplimiento de requisitos de productos y procesos.', i: 'LATU', ids: ['LIN-LATUSA', 'LIN-LATUCERT'] },
+    { n: 'Desafíos públicos y privados', f: 'Innovación', d: 'Apoyo para desarrollar soluciones innovadoras a problemas concretos planteados por organismos públicos o empresas.', i: 'ANII', ids: ['LIN-73FFCE36'] }] }
+];
+const etLines = e => e.ids.map(id => L.find(l => l.id === id)).filter(Boolean);
+const etRep = e => [...etLines(e)].sort((a, b) => (EST_ORD[a.est] ?? 3) - (EST_ORD[b.est] ?? 3))[0];
+const etId = x => x.k === '+' ? 'et-t' : 'et-' + x.k;
+function etBro(x) {
+  return `<ul class="etb">${x.it.map(e => { const r = etRep(e), h = r ? `#/apoyo/${encodeURIComponent(r.id)}` : '';
+    return `<li class="etb-i${r ? '' : ' etb-no'}"><article>
+    <header class="etb-h"><h3>${r ? `<a href="${h}">${esc(e.n)}</a>` : esc(e.n)}</h3><p class="etb-in">${esc(e.i)}</p></header>
+    ${e.f ? `<p class="etb-f">${esc(e.f)}</p>` : ''}<p class="etb-d">${esc(e.d)}</p>${e.x ? `<p class="etb-x">${esc(e.x)}</p>` : ''}
+    ${r ? `<span class="etb-a" aria-hidden="true">Ver la ficha<i></i></span>` : '<p class="etb-x">Todavía no está en la base de esta edición.</p>'}</article></li>`; }).join('')}</ul>`;
+}
+function etCards(x, off) {
+  return `<ul class="etc">${x.it.map((e, j) => {
+    const r = etRep(e), i = off + j;
+    if (!r) return `<li class="etc-li"><article class="cz-c etc-none"><h3 class="of-tt">${esc(e.n)}</h3><p class="of-res">${esc(e.d)}</p><p class="muted small">Todavía no está en la base de esta edición, así que no tiene tarjeta con fechas ni montos.</p><div class="cz-ft"><div><p class="cz-n">${esc(e.n)}</p><small class="cz-in">${esc(e.i)}</small></div></div></article></li>`;
+    const mas = etLines(e).length - 1, para = paraQuienCz(r);
+    return `<li class="etc-li"><article class="cz-c" aria-labelledby="et-h${i}">
+      <div class="cz-top" style="--ph:url('${fotoDe(r)}')"><span class="cz-ph" aria-hidden="true" style="--v:${i % 3}"><i></i><b></b></span><h3 class="of-tt" id="et-h${i}">${titEmp(r)}</h3>${titSub(r, 'p')}</div>
+      ${r.res && !r.tit ? `<p class="of-res">${esc(frase(r))}</p>` : ''}
+      <p class="of-top of-st">${estHTML(r)}</p>
+      ${para ? `<dl class="cz-dl"><div><dt>Para</dt><dd>${esc(para)}</dd></div></dl>` : ''}
+      <div class="cz-ft"><div><p class="cz-n">${esc(e.n)}${mas > 0 ? `<small> y ${plur(mas, 'línea más', 'líneas más')}</small>` : ''}</p><small class="cz-in">${esc(e.i)}</small></div>
+        <a class="cz-go" href="#/apoyo/${encodeURIComponent(r.id)}" aria-label="Ver la ficha de ${esc(e.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </article></li>`; }).join('')}</ul>`;
+}
+function vEtapas(parts, q) {
+  const v = q.get('v') === 't' ? 't' : 'b';
+  const st = ETAPAS.filter(x => !x.t), tr = ETAPAS.find(x => x.t);
+  const qv = `v=${v}`;
+  const ETX_IC = [
+    '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+    '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10"/>',
+    '<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2M9 15l-3-3a15 15 0 0 1 12-8 15 15 0 0 1-8 12zM9 7H5l-2 3 4 1M17 15v4l-3 2-1-4"/>',
+    '<path d="M3 20h18M6 16v4M11 12v8M16 8v12M5 11l6-5 4 3 6-6M17 3h4v4"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'];
+  const ETX_IMG = ['img/f/producto.webp', 'img/u-robotica.webp', 'img/f/carpinteria.webp', 'img/u-industria.webp', 'img/f/aceite.webp'];
+  const item = (x, i) => `<a href="#/etapas?${qv}" data-go="${etId(x)}"><img class="etx-img" src="${ETX_IMG[i]}" alt="" loading="lazy" decoding="async"><span class="etx-top"><span class="etx-k">${x.k}</span><svg class="etx-ic" viewBox="0 0 24 24" aria-hidden="true">${ETX_IC[i]}</svg></span><b>${esc(x.n)}</b><small>${esc(x.s)}</small><span class="etx-n">${plur(x.it.length, 'instrumento', 'instrumentos')}</span></a>`;
+  const trans = `<a class="etp-t" href="#/etapas?${qv}" data-go="et-t"><span class="etp-k">+</span><b>${esc(tr.n)}</b><small>${esc(tr.s)}</small><span class="etp-n">${plur(tr.it.length, 'instrumento', 'instrumentos')}</span></a>`;
+  const path = `<ol class="etx etx-c">${st.map((x, i) => `<li style="--i:${i}">${item(x, i)}</li>`).join('')}</ol>` + trans;
+  let off = 0;
+  const body = ETAPAS.map(x => { const h = `<section class="et-s" id="${etId(x)}" aria-labelledby="${etId(x)}-h">
+      <header class="et-h"><div class="wrap"><p class="et-k">${x.k}</p><div><h2 id="${etId(x)}-h">${esc(x.n)}</h2><p>${esc(x.s)}</p></div></div></header>
+      <div class="wrap">${v === 'b' ? etBro(x) : etCards(x, off)}
+      ${x.q ? `<p class="et-q"><span>${esc(x.q)}</span>${esc(x.q2)}</p>` : ''}
+      ${(n => n && !n.t ? `<a class="et-nx" href="#/etapas?${qv}" data-go="${etId(n)}"><small>Siguiente etapa</small><span>${n.k} · ${esc(n.n)}</span><i aria-hidden="true"></i></a>` : '')(ETAPAS[ETAPAS.indexOf(x) + 1])}</div></section>`; off += x.it.length; return h; }).join('');
+  return { title: 'Instrumentos por etapa', crumbs: [['#/etapas', 'Por etapas']], html: `
+    <section class="et-hero" aria-labelledby="et-h1"><div class="wrap">
+      <div class="et-ht"><p class="et-ed"><span>Un ecosistema de apoyos</span> Edición 2026</p>
+        <h1 id="et-h1">Conectar capacidades. <b>Transformar empresas.</b></h1>
+        <p class="et-lede">Instrumentos para cada momento de tu empresa: de la idea al mundo. Ubicá tu etapa y mirá qué se relaciona con tu desafío.</p></div>
+      <p class="et-q2">¿En qué etapa está tu empresa?</p>
+      ${path.replace(/<a class="etp-t"[\s\S]*$/, '')}
+    </div></section>
+    <div class="wrap et-inf">
+      ${path.match(/<a class="etp-t"[\s\S]*$/)[0]}
+      <div class="et-sw" role="group" aria-label="Cómo ver los instrumentos">
+        <a href="#/etapas?v=b" aria-pressed="${v === 'b'}" class="${v === 'b' ? 'on' : ''}">Como el brochure</a>
+        <a href="#/etapas?v=t" aria-pressed="${v === 't'}" class="${v === 't' ? 'on' : ''}">Con las tarjetas nuevas</a>
+      </div>
+    </div>
+    <div class="et-body et-${v}">${body}</div>
+    ${v === 'b' ? `<div class="wrap et-leg"><h2>Cómo leer los focos</h2><p>Base tecnológica o tecnologías emergentes · Sector · Público · Ambiente o eficiencia energética · Adopción tecnológica o digitalización · I+D · Innovación.</p><p>* Ambiental / tecnologías verdes: línea ambiental según el proyecto. Los focos no sustituyen los requisitos.</p></div>` : ''}`,
+    after(app) {
+      const p = $('.etx', app); if (p && !RM.matches) { p.classList.add('pre'); requestAnimationFrame(() => requestAnimationFrame(() => p.classList.remove('pre'))); }
+      $$('[data-go]', app).forEach(a => a.addEventListener('click', e => { e.preventDefault(); $('#' + a.dataset.go, app)?.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' }); }));
+    } };
+}
+
 /* ---------- router ---------- */
 function parse() {
   const h = location.hash.replace(/^#\/?/, '');
@@ -337,7 +453,7 @@ function parse() {
   return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), q: new URLSearchParams(qs || '') };
 }
 const vDiagIni = (parts, q) => { q.set('diag', ''); return vInicio(parts, q); };
-const VIEWS = { '': vInicio, diagnostico: vDiagIni, ruta: vRuta, apoyo: vFicha, agenda: vAgenda, instituciones: vInst, buscar: vBuscar };
+const VIEWS = { '': vInicio, etapas: vEtapas, diagnostico: vDiagIni, ruta: vRuta, apoyo: vFicha, agenda: vAgenda, instituciones: vInst, buscar: vBuscar };
 const NAVKEY = { '': 'inicio', ruta: 'diagnostico', apoyo: 'buscar' };
 function route() {
   const { parts, q } = parse();
