@@ -4,12 +4,25 @@ Prototipo estático para encontrar los apoyos públicos para empresas en Uruguay
 
 ## Qué hay
 
+Un solo sitio, el **lector de necesidades**. Tiene:
+- un inicio con «¿Qué necesita tu empresa?»;
+- un diagnóstico de cuatro preguntas que termina en los apoyos que te sirven: qué querés lograr, qué necesitás, cómo te presentás y sector;
+- los apoyos por etapas;
+- una agenda de lo que abre y cierra;
+- la ficha de cada apoyo y de cada programa;
+- las instituciones.
+
 | Carpeta | Qué es |
 |---|---|
-| `/` | **Lector de necesidades**: inicio con el índice «¿Qué necesita tu empresa?» (ocho necesidades, una segunda pregunta y los instrumentos en filas), diagnóstico, buscador, agenda, fichas, instituciones y asesor. |
-| `/onepage/` | Versión en una sola página. |
+| `/` | El sitio: `index.html`, `app.js`, `styles.css` e imágenes en `img/`. |
+| `data/edicion.json` | Los datos que usa el sitio. Fecha de referencia: 21 de diciembre de 2026. |
+| `tools/` | Herramientas que generan `data/edicion.json` a partir del catálogo v5: el conversor `v5_a_edicion.py`, los títulos de las líneas nuevas y la capa editorial (`editorial_v5.json`, con «qué te da», requisitos y condiciones en voz de empresa). |
 
-Los datos están en `data/edicion.json` (y `onepage/data/edicion.json`). La fecha de referencia de la edición es el 15 de diciembre de 2026.
+Para regenerar los datos:
+
+```bash
+python3 tools/v5_a_edicion.py <catalogo_v5.json> data/edicion.json data/edicion.json tools/titulos_nuevos_v5.json tools/editorial_v5.json
+```
 
 ## Cómo verlo
 
@@ -19,7 +32,7 @@ No necesita compilación ni dependencias: es HTML, CSS y JavaScript sin framewor
 python3 -m http.server 8000
 ```
 
-Después abrí http://localhost:8000 y http://localhost:8000/onepage/.
+Después abrí http://localhost:8000.
 
 También funciona en GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
 
