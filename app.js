@@ -139,9 +139,10 @@ let DATA, L = [], BY = {}, CAL = {}, NEED = {}, INST = {}, REF, SECTORS = [];
 
 async function boot() {
   try {
-    const r = await fetch('data/edicion.json');
+    const [r, rs] = await Promise.all([fetch('data/edicion.json'), fetch('data/servicios.json').catch(() => null)]);
     if (!r.ok) throw new Error(r.status);
     DATA = await r.json();
+    if (rs && rs.ok) { try { const sv = await rs.json(); SV = sv.servicios || []; SVMETA = sv.meta || {}; SV.forEach(x => { SVB[x.id] = x; }); } catch { SV = []; } }
   } catch (e) {
     $('#app').innerHTML = `<div class="wrap sec"><div class="empty"><b>No pudimos cargar el catálogo.</b> Abrí el prototipo desde un servidor local (por ejemplo <code>python3 -m http.server</code> en esta carpeta).</div></div>`;
     return;
@@ -424,7 +425,7 @@ function vEtapas(parts, q) {
       <div class="wrap">${v === 'b' ? etBro(x) : etCards(x, off)}
       ${x.q ? `<p class="et-q"><span>${esc(x.q)}</span>${esc(x.q2)}</p>` : ''}
       ${(n => n && !n.t ? `<a class="et-nx" href="#/etapas?${qv}" data-go="${etId(n)}"><small>Siguiente etapa</small><span>${n.k} · ${esc(n.n)}</span><i aria-hidden="true"></i></a>` : '')(ETAPAS[ETAPAS.indexOf(x) + 1])}</div></section>`; off += x.it.length; return h; }).join('');
-  return { title: 'Instrumentos por etapa', crumbs: [['#/etapas', 'Por etapas']], html: `
+  return { title: 'Apoyos por etapa', crumbs: [['#/etapas', 'Apoyos por etapa']], html: `
     <section class="et-hero" aria-labelledby="et-h1"><div class="wrap">
       <div class="et-ht"><p class="et-ed"><span>Un ecosistema de apoyos</span> Edición 2026</p>
         <h1 id="et-h1">Conectar capacidades. <b>Transformar empresas.</b></h1>
@@ -550,6 +551,198 @@ function vInstr(parts) {
     </div>` };
 }
 
+/* ---------- Servicios públicos: complemento de los instrumentos ---------- */
+/* No son convocatorias: se piden cuando hacen falta. Se muestran con ilustración (los instrumentos usan foto). */
+let SV = [], SVB = {}, SVMETA = {};
+const SV_CAT_ORD = ['Digital y formalización', 'Calidad y certificación', 'Compras públicas', 'Comercio exterior', 'Información e inteligencia comercial', 'Promoción y marca', 'Formación', 'Asesoramiento', 'Empleo y talento', 'Inversión e incentivos fiscales', 'Localización e infraestructura', 'Propiedad intelectual', 'Registros sectoriales'];
+const SV_CAT_T = { 'Digital y formalización': 'Formalizarte', 'Calidad y certificación': 'Certificar', 'Compras públicas': 'Venderle al Estado', 'Comercio exterior': 'Trámites para exportar', 'Información e inteligencia comercial': 'Información de mercados', 'Promoción y marca': 'Promoción y marca', 'Formación': 'Formación', 'Asesoramiento': 'Asesoramiento', 'Empleo y talento': 'Personal y empleo', 'Inversión e incentivos fiscales': 'Beneficios por invertir', 'Localización e infraestructura': 'Dónde instalarte', 'Propiedad intelectual': 'Proteger tus ideas', 'Registros sectoriales': 'Registros del sector' };
+const svCanal = s => { const on = s.canal.some(c => /l[ií]nea|declaraci/i.test(c)), pr = s.canal.some(c => /presencial/i.test(c)); return on && pr ? 'En línea o presencial' : on ? 'En línea' : pr ? 'Presencial' : s.canal[0] || ''; };
+const svCosto = s => s.gratis ? 'Gratuito' : s.costo ? (s.costo.length > 70 ? s.costo.slice(0, s.costo.lastIndexOf(' ', 68)) + '…' : s.costo) : 'Costo no informado';
+const svPide = s => { if (!s.req.length) return 'Sin requisitos: acceso libre'; const r = s.req[0]; return 'Te piden: ' + (r.length > 72 ? r.slice(0, r.lastIndexOf(' ', 70)) + '…' : r.charAt(0).toLowerCase() + r.slice(1)) + (s.req.length > 1 ? ` y ${s.req.length - 1} más` : ''); };
+const svDisp = s => s.disp || 'Disponible todo el año';
+const svUrl = s => safeUrl(s.url) || safeUrl(s.fuentes?.[0]?.url);
+const extIc = '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+function svCard(s) {
+  const u = svUrl(s);
+  return `<li class="lc sc" data-s="${esc(s.id)}">
+    <img class="sc-i" src="img/m/${esc(s.id)}.svg" alt="" width="400" height="170" loading="lazy">
+    <p class="sc-k">Servicio · ${esc(SV_CAT_T[s.cat] || s.cat)}</p>
+    <h3 class="lc-t"><a href="#/servicio/${encodeURIComponent(s.id)}">${esc(s.tit)}</a></h3>
+    <p class="lc-d"><span class="lc-l">Qué te da</span>${esc(s.da)}</p>
+    <p class="lc-e sc-e"><i aria-hidden="true"></i>${esc(svDisp(s))} · ${esc(svCanal(s))}</p>
+    <p class="lc-n">${esc(svCosto(s))} · ${esc(svPide(s))}</p>
+    <p class="lc-m">${esc(s.n)} · lo ofrece ${esc(s.org.sigla === 'VUCE' ? 'VUCE' : s.org.nombre)}</p>
+    <p class="lc-a">${u ? `<a class="lc-go" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ir al sitio oficial${extIc}<span class="vh"> (se abre en otra pestaña)</span></a><span aria-hidden="true"> · </span>` : ''}<a href="#/servicio/${encodeURIComponent(s.id)}">Ver requisitos y pasos</a></p>
+  </li>`;
+}
+const svCards = ss => `<ul class="lcs scs">${ss.map(svCard).join('')}</ul>`;
+
+/* coincidencia con las respuestas del diagnóstico (mismos ids que los instrumentos) */
+function svMatch(s, a) {
+  if (s.solo === 'coop' && !a.coop) return null;
+  if (s.solo === 'art' && !a.art) return null;
+  if (s.perf && a.t && !s.perf.includes(a.t) && !(a.coop && s.solo === 'coop')) return null;
+  const secOk = s.sec && a.s && s.sec.includes(a.s);
+  if (s.sec && !secOk) return null;
+  if (s.et && a.e && !s.et.includes(a.e)) return null;
+  const hits = (a.o || []).filter(o => s.nec.includes(o));
+  if (!hits.length && !secOk && !s.solo) return null;
+  return { s, score: hits.length * 10 + (secOk || s.solo ? 15 : 0) + (s.gratis ? 2 : 0) - SV.indexOf(s) / 1000 };
+}
+const svFor = a => SV.map(s => svMatch(s, a)).filter(Boolean).sort((x, y) => y.score - x.score).map(x => x.s);
+const qsAns = a => [a.o.length && 'o=' + a.o.join(','), a.t && 't=' + a.t, a.e && 'e=' + a.e, a.s && 's=' + encodeURIComponent(a.s), a.coop && 'c=1', a.art && 'a=1'].filter(Boolean).join('&');
+
+/* bloque de complemento: va siempre después de los instrumentos */
+function svBlock(ss, o = {}) {
+  if (!ss.length) return '';
+  const n = o.n || 6, more = ss.length > n;
+  return `<section class="svb" aria-labelledby="svb-h">
+    <div class="svb-h"><div><p class="sc-k">Complemento</p><h2 id="svb-h">${esc(o.h || 'Servicios públicos que te pueden servir')}</h2>
+      <p>${esc(o.d || 'No son convocatorias: los pedís cuando los necesitás, en general sin costo. Ayudan a preparar tu empresa y a aprovechar mejor los apoyos.')}</p></div>
+      <span class="n">${plur(ss.length, 'servicio', 'servicios')}</span></div>
+    ${svCards(ss.slice(0, n))}
+    ${more ? (o.href ? `<a class="btn sec2 more" href="${esc(o.href)}">Ver los ${ss.length} servicios</a>` : `<button class="btn sec2 more" type="button" data-svmore>Ver ${ss.length - n} más</button>`) : ''}
+  </section>`;
+}
+function svBlockInit(app, ss, o = {}) {
+  app.addEventListener('click', e => { if (!e.target.closest('[data-svmore]')) return; const b = $('.svb', app); b.outerHTML = svBlock(ss, { ...o, n: ss.length }); });
+}
+
+function vServicios(parts, q) {
+  const a = readAnswers(q), per = !!(a.o.length || a.t || a.coop || a.art || a.s);
+  const base = per ? svFor(a) : SV;
+  const st = { cat: q.get('cat') || '', txt: q.get('q') || '' };
+  const cats = SV_CAT_ORD.filter(c => base.some(s => s.cat === c));
+  const draw = () => {
+    const toks = searchToks(st.txt);
+    let r = base.filter(s => !st.cat || s.cat === st.cat);
+    if (toks.length) r = r.map(s => ({ s, sc: svScore(s, { toks, needs: [] }) })).filter(x => x.sc > 0).sort((x, y) => y.sc - x.sc).map(x => x.s);
+    return r.length ? `<p class="muted small">${plur(r.length, 'servicio', 'servicios')}${st.cat ? ' en «' + esc(SV_CAT_T[st.cat]) + '»' : ''}.</p>${svCards(r)}` : '<p class="empty">No hay servicios con ese filtro. Probá con otra palabra o elegí otra categoría.</p>';
+  };
+  return { title: 'Servicios públicos', crumbs: [['#/servicios', 'Servicios públicos']], html: `
+    ${phead(`<div class="sv-ph"><div>
+      <p class="kick">Servicios públicos · complemento de los apoyos</p>
+      <h1><span class="g">Servicios</span> para tu empresa</h1>
+      <p class="lede">Trámites, registros, certificados, información de mercados y asesoramiento que el Estado ofrece todo el año. No hay que competir en un llamado: los pedís cuando los necesitás.</p>
+      ${per ? `<p class="small" style="margin-top:12px"><b>Filtrado según tus respuestas del diagnóstico.</b> <a href="#/servicios">Ver todos los servicios públicos</a></p>` : ''}
+      </div><img class="sv-ph-i" src="img/m/SRV-009.svg" alt="" width="400" height="170"></div>`)}
+    <div class="wrap sv-w">
+      <form class="sv-f" id="sv-f" role="search" aria-label="Filtrar servicios">
+        <label class="fl" for="sv-q">Buscar entre los servicios</label>
+        <input id="sv-q" type="search" value="${esc(st.txt)}" placeholder="Ej.: marca, origen, contratar, aduana" autocomplete="off">
+        <fieldset><legend class="fl">Para qué</legend><div class="chips"><button type="button" class="chip" data-cat="" aria-pressed="${!st.cat}">Todos</button>${cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${st.cat === c}">${esc(SV_CAT_T[c])}</button>`).join('')}</div></fieldset>
+      </form>
+      <div id="sv-res" aria-live="polite">${draw()}</div>
+      <p class="note">Datos tomados de las fichas oficiales de cada organismo, consultadas el ${esc(fdl(SVMETA.consultado || DATA.meta.corte))}. Antes de hacer un trámite, confirmá requisitos y costos en el sitio oficial.</p>
+    </div>`,
+  after(app) {
+    const redraw = () => { $('#sv-res', app).innerHTML = draw(); };
+    $('#sv-f', app).addEventListener('submit', e => e.preventDefault());
+    $('#sv-q', app).addEventListener('input', e => { st.txt = e.target.value; redraw(); });
+    $$('[data-cat]', app).forEach(b => b.addEventListener('click', () => { st.cat = b.dataset.cat; $$('[data-cat]', app).forEach(x => x.setAttribute('aria-pressed', x.dataset.cat === st.cat)); redraw(); }));
+  } };
+}
+
+function vServicio(parts) {
+  const s = SVB[parts[1]];
+  if (!s) return vNoEncontrado();
+  const u = svUrl(s), na = t => `<span class="na">${esc(t)}</span>`;
+  const rel = L.filter(l => l.est !== 'cerrado' && (!l.sector || (s.sec || []).some(x => l.sector.includes(x))) && l.nec.some(n => s.nec.includes(n)) && (!s.perf || (l.perf || []).some(p => s.perf.includes(p)))).sort((x, y) => (EST_ORD[x.est] ?? 3) - (EST_ORD[y.est] ?? 3)).slice(0, 3);
+  const lin = s.lin && BY[s.lin];
+  return { title: s.tit, crumbs: [['#/servicios', 'Servicios públicos'], ['#/servicio/' + s.id, s.n]], html: `
+    ${phead(`<div class="sv-ph"><div>
+      <p class="kick">Servicio público · ${esc(s.org.nombre)}</p>
+      <h1><span class="g">${esc(s.tit)}</span></h1>
+      <p class="of-sub fi-sub">${esc(s.n)}</p>
+      <p class="lede serif">${esc(s.da)}</p>
+      <p class="lc-e sc-e" style="margin-top:14px"><i aria-hidden="true"></i>${esc(svDisp(s))} · ${esc(svCanal(s))} · ${esc(svCosto(s))}</p>
+      </div><img class="sv-ph-i" src="img/m/${esc(s.id)}.svg" alt="" width="400" height="170"></div>`)}
+    <div class="wrap fi-g">
+      <div>
+        <section class="box" aria-labelledby="s-k"><h2 id="s-k">Datos clave</h2>
+          <dl class="keys">
+            <div style="grid-column:1/-1"><dt>Qué te da</dt><dd>${esc(s.da)}</dd></div>
+            <div style="grid-column:1/-1"><dt>Para quién</dt><dd>${esc(s.para)}</dd></div>
+            <div><dt>Costo</dt><dd>${s.costo ? esc(s.costo) : na('No informado en la fuente')}</dd></div>
+            <div><dt>Plazo</dt><dd>${s.plazo ? esc(s.plazo) : na('No informado en la fuente')}</dd></div>
+            <div><dt>Cómo se hace</dt><dd>${esc(svCanal(s))}</dd></div>
+            <div><dt>Lo ofrece</dt><dd>${esc(s.org.nombre)}</dd></div>
+          </dl>
+          ${s.notas.length ? `<div class="fi-tk"><h3>Tené en cuenta</h3><ul>${s.notas.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+        </section>
+        <section class="box" aria-labelledby="s-r"><h2 id="s-r">Qué te piden</h2>
+          ${s.req.length ? `<ul class="bul">${s.req.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p>No hay requisitos: el acceso es libre.</p>'}
+        </section>
+        <section class="box" aria-labelledby="s-p"><h2 id="s-p">Cómo se hace</h2>
+          <ol class="steps">${s.pasos.map(p => `<li><div><p>${esc(p)}</p></div></li>`).join('')}</ol>
+          ${s.contacto ? `<p class="note">Consultas: ${esc(s.contacto)}</p>` : ''}
+        </section>
+        <section class="box" aria-labelledby="s-f"><h2 id="s-f">Fuentes</h2>
+          <ul class="srcs">${s.fuentes.map(f => { const fu = safeUrl(f.url); return `<li>${fu ? `<a href="${esc(fu)}" target="_blank" rel="noopener noreferrer">${esc(new URL(fu).hostname.replace(/^www\./, ''))}${esc(new URL(fu).pathname.length > 1 ? new URL(fu).pathname.replace(/\/$/, '') : '')}</a>` : ''}<small>consultada el ${esc(fdl(f.consultada))}</small></li>`; }).join('')}</ul>
+          ${s.norma.length ? `<p class="note">Normativa: ${esc(s.norma.join(' · '))}</p>` : ''}
+          ${s.act ? `<p class="note">La ficha oficial se actualizó por última vez el ${esc(s.act)}.</p>` : ''}
+        </section>
+      </div>
+      <aside aria-label="Acciones">
+        <div class="box cta-box">
+          ${u ? `<a class="btn warm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ir al sitio oficial<span class="vh"> (se abre en otra pestaña)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>` : ''}
+          <p>El trámite se hace en el sitio de ${esc(s.org.nombre)}. Este portal no recibe solicitudes.</p>
+        </div>
+        ${lin ? `<div class="box"><h2 style="font-size:18px">También figura como apoyo</h2><p class="small"><a href="#/apoyo/${encodeURIComponent(lin.id)}">${titEmp(lin)}</a></p></div>` : ''}
+        ${rel.length ? `<div class="box"><h2 style="font-size:18px">Apoyos para el mismo objetivo</h2><ul class="docs">${rel.map(r => `<li><a href="#/apoyo/${encodeURIComponent(r.id)}">${titEmp(r)}</a> <span class="muted small">· ${esc(EST[r.est])} · ${esc(r.inst)}</span></li>`).join('')}</ul></div>` : ''}
+      </aside>
+    </div>` };
+}
+
+/* servicios que ayudan con una línea: primero los que la línea exige (Certificado Pyme, RUPE, VUCE), después por objetivo */
+const SV_PRE = [[/certificado pyme/, 'SRV-006'], [/\brupe\b|proveedor del estado/, 'SRV-007'], [/\bvuce\b/, 'SRV-009'], [/bps|dgi|formaliz/, 'SRV-001']];
+function svDeLinea(l) {
+  const t = norm([...(l.req || []), ...(l.cond || [])].join(' '));
+  const pre = SV_PRE.filter(([r]) => r.test(t)).map(([, id]) => SVB[id]).filter(Boolean);
+  const per = l.perf || [], sec = l.sector || '';
+  const more = SV.filter(s => !pre.includes(s) && s.nec.some(n => (l.nec || []).includes(n)) && (!s.perf || s.perf.some(p => per.includes(p))) && (!s.sec || s.sec.some(x => sec.includes(x))) && !s.solo);
+  return [...pre, ...more].slice(0, 3);
+}
+
+/* ---------- búsqueda sin IA: palabras, raíces y sinónimos ---------- */
+const SYN = { aduana: ['aduan', 'despach', 'export', 'import'], marca: ['marca', 'registr'], contratar: ['contrat', 'emple', 'personal', 'trabaj'], personal: ['contrat', 'emple', 'personal'], formalizar: ['formaliz', 'inscrip', 'unipersonal', 'monotribut', 'sas'], estado: ['estado', 'compras public', 'proveedor'], impuestos: ['impuest', 'tribut', 'fiscal', 'exoner'], invento: ['patent', 'invenc', 'diseno'], origen: ['origen'], clima: ['clima', 'agroclim', 'hidric'] };
+const stem = t => t.length > 5 ? t.replace(/(aciones|acion|amientos|amiento|imientos|imiento|ciones|cion|mente|idades|idad|ados|adas|ado|ada|ando|iendo|ores|ora|or|ar|er|ir|es|as|os|s|a|o)$/, '') : t;
+function searchToks(q) {
+  const n = norm(q), raw = n.split(/[^a-z0-9+]+/).filter(t => t.length >= 3 && !STOP.has(t));
+  return [...new Set(raw.flatMap(t => [stem(t), ...(SYN[t] || [])]).filter(t => t.length >= 3))];
+}
+function svScore(s, it) {
+  const F = [[norm(s.tit + ' ' + s.n), 5], [norm(s.org.sigla + ' ' + s.org.nombre + ' ' + s.cat), 3], [norm(s.da), 2], [norm(s.para + ' ' + s.req.join(' ') + ' ' + s.pasos.join(' ')), 1]];
+  let sc = 0; it.toks.forEach(t => { const w = F.reduce((m, [h, k]) => h.includes(t) ? Math.max(m, k) : m, 0); sc += w * 6; });
+  sc += (it.needs || []).filter(x => s.nec.includes(x)).length * 12;
+  return sc;
+}
+
+/* ---------- micrográficos animados ----------
+   Las imágenes img/m/*.svg se reemplazan por el SVG en línea cuando entran en pantalla, para animarlas
+   una sola vez (y otra vez al pasar el mouse). Sin JS o con «reducir movimiento» queda la imagen quieta. */
+const MG = {};
+const mgIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; mgIO.unobserve(e.target); mgInline(e.target);
+}), { threshold: .45 }) : null;
+function mgInline(img) {
+  const src = img.getAttribute('src');
+  (MG[src] = MG[src] || fetch(src).then(r => r.ok ? r.text() : '')).then(t => {
+    if (!t || !img.isConnected) return;
+    const w = document.createElement('span'); w.className = img.className + ' mg-w'; w.innerHTML = t; w.setAttribute('aria-hidden', 'true');
+    img.replaceWith(w);
+    const play = () => { w.classList.remove('play'); void w.offsetWidth; w.classList.add('play'); };
+    play();
+    const host = w.closest('a, .lc') || w;
+    host.addEventListener('mouseenter', play);
+  }).catch(() => {});
+}
+function mgScan(root) {
+  if (!mgIO || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.querySelectorAll('img[src^="img/m/"]:not([data-mg])').forEach(i => { i.dataset.mg = '1'; mgIO.observe(i); });
+}
+new MutationObserver(() => mgScan(document.getElementById('app') || document.body)).observe(document.documentElement, { childList: true, subtree: true });
+
 /* ---------- router ---------- */
 function parse() {
   const h = location.hash.replace(/^#\/?/, '');
@@ -557,8 +750,8 @@ function parse() {
   return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), q: new URLSearchParams(qs || '') };
 }
 const vDiagIni = (parts, q) => { q.set('diag', ''); return vInicio(parts, q); };
-const VIEWS = { '': vInicio, etapas: vEtapas, diagnostico: vDiagIni, ruta: vRuta, apoyo: vFicha, agenda: vAgenda, instrumento: vInstr, instituciones: vInst, buscar: vBuscar };
-const NAVKEY = { '': 'inicio', ruta: 'diagnostico', apoyo: 'buscar' };
+const VIEWS = { '': vInicio, etapas: vEtapas, diagnostico: vDiagIni, ruta: vRuta, apoyo: vFicha, agenda: vAgenda, instrumento: vInstr, instituciones: vInst, buscar: vBuscar, servicios: vServicios, servicio: vServicio };
+const NAVKEY = { '': 'inicio', ruta: 'diagnostico', apoyo: 'buscar', servicio: 'servicios' };
 function route() {
   const { parts, q } = parse();
   const key = parts[0] || '';
@@ -823,7 +1016,7 @@ function cabezalHTML() {
   return `
     <section class="sec alt cz-sec" aria-labelledby="h-mes">
       <div class="wrap">
-        <div class="cz-h" data-reveal><div><p class="kick">Agenda</p><h2 id="h-mes"><span class="g">Qué abre y qué cierra</span> en los próximos 90 días</h2><p class="lede serif">Qué ofrece cada instrumento, para quién es y qué piden. Las fechas <span class="tag-est">Estimado</span> repiten la ventana del año anterior.</p></div>
+        <div class="cz-h" data-reveal><div><p class="kick">Convocatorias</p><h2 id="h-mes"><span class="g">Qué abre y qué cierra</span> en los próximos 90 días</h2><p class="lede serif">Qué ofrece cada instrumento, para quién es y qué piden. Las fechas <span class="tag-est">Estimado</span> repiten la ventana del año anterior.</p></div>
           <div class="cz-nav"><button type="button" class="cz-ar" data-d="-1" aria-label="Tarjeta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="cz-ar" data-d="1" aria-label="Tarjeta siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
         ${n ? `<div class="cz" id="cz">
           <div class="cz-strip" aria-hidden="true"><div class="cz-ticks">${ticks}</div>${marks}<i class="cz-head"></i>
@@ -832,7 +1025,7 @@ function cabezalHTML() {
             ${vent.length ? `<li class="cz-li cz-vli" role="none"><article class="cz-c cz-vent"><p class="cz-vk">Siempre abiertas</p><h3 class="cz-of">Sin fecha: se piden en cualquier momento</h3><ul>${vent.map(c => `<li><a href="#/apoyo/${encodeURIComponent(c.lineas[0])}">${esc(c.ins)}</a> <small>${esc(sig(c.inst))}</small></li>`).join('')}</ul></article></li>` : ''}</ul>
           <p class="vh" role="status" id="cz-st"></p>
         </div>` : '<p class="muted">No hay fechas en los próximos 90 días.</p>'}
-        <div class="center"><a class="btn plus more-link" href="#/agenda">Ver la agenda completa</a></div>
+        <div class="center"><a class="btn plus more-link" href="#/agenda">Ver todas las convocatorias</a></div>
       </div>
     </section>`;
 }
@@ -938,171 +1131,184 @@ function dgRes(S) {
 }
 const dgStep = S => !S.c ? 1 : S.s == null ? 2 : S.t == null ? 3 : S.r == null ? 4 : 5;
 
+/* ---------- ¿Qué necesita tu empresa?: asistente de un paso por vez ----------
+   Una tarjeta. Escritorio: a la izquierda el paso, la pregunta y «Tus respuestas» (cada una con «Cambiar»);
+   a la derecha las opciones. Al elegir, las otras opciones se apagan, la tarjeta ajusta su alto y entra la
+   pregunta siguiente. El paso 4 y el resultado ocupan todo el ancho y muestran tarjetas de apoyos.
+   Con «reducir movimiento» solo hay un fundido. */
 function idxHTML() {
-  const rows = CAT_ORD.map((c, i) => `<li><button type="button" class="ix-o" data-c="${c}" aria-pressed="false" aria-controls="ix-pan" tabindex="${i ? -1 : 0}"><span class="ix-p">${PLUS_SVG}</span><span class="ix-t">${esc(CAT[c].n)}</span><span class="ix-n">${byCat(c).length}<span class="vh"> apoyos</span></span></button></li>`).join('');
   return `
     <section class="sec ix-sec" aria-labelledby="h-eco" id="rueda">
       <div class="wrap">
         <div class="ix-h" data-reveal><h2 id="h-eco"><span class="g">¿Qué necesita</span> tu empresa?</h2><p class="lede serif">Empezá por lo que querés lograr. Con cuatro preguntas cortas te mostramos qué apoyos te sirven y quién los ofrece.</p></div>
         <div class="ix" id="ix">
-          <div class="ix-lw">
-            <p class="ix-k" id="ix-l1"><span>1 de 4</span> ¿Qué querés lograr?</p>
-            <ol class="ix-l" role="toolbar" aria-labelledby="ix-l1" aria-describedby="ix-keys">${rows}</ol>
-          </div>
-          <div class="ix-pan" id="ix-pan" tabindex="-1"></div>
+          <ol class="ix-bar" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+          <div class="ix-pan" id="ix-pan"></div>
         </div>
-        <p class="vh" id="ix-keys">Flechas para moverte entre las opciones, Enter para elegir.</p>
-        <p class="vh" role="status" id="ix-st"></p>
+        <p class="vh" role="status" aria-live="polite" id="ix-st"></p>
       </div>
     </section>`;
 }
 function idxInit(app, q) {
   const root = $('#ix', app); if (!root) return;
-  const ob = $$('.ix-o', root), pan = $('#ix-pan', root);
+  const pan = $('#ix-pan', root);
   const S = { c: null, s: null, t: null, r: null, skipR: false, all: false };
-  const E = 'cubic-bezier(.2,0,0,1)';
-  const mob = () => matchMedia('(max-width:899px)').matches;
-  const pli = document.createElement('li'); pli.className = 'ix-pli';
-  const dock = b => { if (mob()) { pli.append(pan); b.closest('li').after(pli); } else if (pan.parentElement !== root) { root.append(pan); pli.remove(); } };
+  const E = 'cubic-bezier(.2,.8,.2,1)';
   const st = m => { $('#ix-st', app).textContent = m; };
   const sortL = ls => [...ls].sort((a, b) => (EST_ORD[a.est] ?? 3) - (EST_ORD[b.est] ?? 3) || (timing(a).d || 9e15) - (timing(b).d || 9e15) || a.ins.localeCompare(b.ins, 'es'));
   const fechas = l => estHTML(l).replace(/<span class="es es-[^"]*">[^<]*<\/span>/, '');
-  const enter = (nodes, { delay = 0, step = 30, max = 8, dur = 240, y = 8 } = {}) => nodes.forEach((n, i) => {
-    if (i >= max) return;
+  const enter = (nodes, { delay = 0, step = 30, max = 6, dur = 220, y = 8 } = {}) => nodes.forEach((n, i) => {
     n.animate(RM.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }],
-      { duration: RM.matches ? 120 : dur, delay: RM.matches ? 0 : delay + i * step, easing: E, fill: 'backwards' });
+      { duration: RM.matches ? 120 : dur, delay: RM.matches ? 0 : delay + Math.min(i, max) * step, easing: E, fill: 'backwards' });
   });
-  const row = (l, own) => {
-    const id = `ix-d-${esc(l.id)}`;
-    return `<li class="ix-r e-${esc(l.est)}"><button type="button" class="ix-rb" aria-expanded="false" aria-controls="${id}">
-      <span class="ix-rt"><span class="ix-tt">${titEmp(l)}</span><span class="ix-sub">${l.tit ? `<span class="ix-ty">${titular(l)}</span> · ` : ''}${nameOf(l)} · ${esc(sig(l.inst))}${own ? ' · <b class="ix-tag">Para tu sector</b>' : ''}</span></span>
-      <span class="ix-st"><i aria-hidden="true"></i><span>${EST_VH[l.est] || ''}</span></span><span class="ix-ch" aria-hidden="true"></span></button>
-      <div class="ix-det" id="${id}" hidden>${l.res ? `<p>${esc(frase(l))}</p>` : ''}<p class="ix-f">${fechas(l)}</p><a href="#/apoyo/${encodeURIComponent(l.id)}">Ver ficha <span aria-hidden="true">→</span></a></div></li>`;
-  };
   const crd = (l, own) => `<li class="ix-c"><a href="#/apoyo/${encodeURIComponent(l.id)}">${own ? '<span class="ix-tag">Para tu sector</span>' : ''}<span class="ix-ct">${titEmp(l)}</span>${l.tit ? `<span class="ix-cs">${titular(l)}</span>` : ''}<span class="ix-cf">${fechas(l)}</span><span class="ix-cn">${nameOf(l)} · ${esc(sig(l.inst))}</span><span class="cz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>`;
   const subLab = () => S.s === '*' ? 'Todas las opciones' : dgSubs(S.c).find(o => o.id === S.s)?.t;
-  // la frase de respuestas: cada palabra vuelve a su pregunta
-  const guion = () => {
-    const p = [];
-    if (S.s != null) p.push([2, subLab()]);
-    if (S.t != null) p.push([3, DG_TIPO_C[S.t]]);
-    if (S.r != null && !S.skipR) p.push([4, S.r === 'gen' ? 'Otro sector' : DG_RUB_C[S.r]]);
-    if (!p.length) return '';
-    return `<p class="ix-gu"><span class="ix-gl">Tus respuestas</span> <b>${esc(CAT[S.c].n)}</b>${p.map(([k, t]) => ` <span aria-hidden="true">·</span> <button type="button" class="ix-gw" data-k="${k}" aria-label="Cambiar: ${esc(t)}">${esc(t)}</button>`).join('')}</p>`;
+  const ARR = '<svg class="ix-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const CHK = '<svg class="ix-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  // una opción: fila con contenedor; la cantidad de apoyos a la derecha; sin apoyos, al final y apagada
+  const opt = (k, v, t, n, help, nTxt, sel) => `<li${n ? '' : ' class="off"'}><button type="button" class="ix-qo${sel ? ' sel' : ''}" data-k="${k}" data-v="${v}"${n ? '' : ' disabled aria-disabled="true"'}${sel ? ' aria-pressed="true"' : ''}>
+    <span class="ix-ql"><span class="ix-lt">${esc(t)}</span>${help ? `<small>${esc(help)}</small>` : ''}</span>
+    <span class="ix-n">${n ? (nTxt || plur(n, 'apoyo', 'apoyos')) : 'Sin apoyos por ahora'}</span>${sel ? CHK : ARR}</button></li>`;
+  const optList = (items, cls = '') => {
+    const on = items.filter(x => x[3]), off = items.filter(x => !x[3]);
+    return `<ul class="ix-qs ${cls}">${[...on, ...off].map(x => opt(...x)).join('')}</ul>`;
   };
-  const opt = (k, v, t, n, help, nTxt) => `<li><button type="button" class="ix-qo" data-k="${k}" data-v="${v}"${n ? '' : ' disabled aria-disabled="true"'}><span class="ix-p">${PLUS_SVG}</span><span class="ix-ql"><span>${esc(t)}</span>${help ? `<small>${esc(help)}</small>` : ''}</span><span class="ix-n">${n ? (nTxt || n) : 'sin apoyos'}</span></button></li>`;
-  const bars = k => `<p class="ix-k"><span class="ix-bars" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i < k ? 'd' : i === k ? 'c' : ''}"></i>`).join('')}</span><span>${k > 4 ? 'Listo' : `${k} de 4`}</span></p>`;
-  const qBlock = (k, qt, sub, items, cnt) => `<div class="ix-qb">${bars(k)}<h3 class="ix-q" id="ix-q" tabindex="-1">${esc(qt)}</h3>${sub ? `<p class="ix-qh">${esc(sub)}</p>` : ''}<ul class="ix-qs">${items}</ul>${cnt != null ? `<p class="ix-cnt" aria-live="polite"><b>${cnt}</b> ${cnt === 1 ? 'apoyo' : 'apoyos'} hasta acá</p>` : ''}</div>`;
+  // las respuestas dadas: cada una vuelve a su pregunta
+  const answers = () => {
+    const a = [];
+    if (S.c) a.push([1, 'Objetivo', CAT[S.c].n]);
+    if (S.s != null && dgSubs(S.c).length >= 2) a.push([2, 'Necesidad', S.s === '*' ? 'Todavía no sé' : subLab()]);
+    if (S.t != null) a.push([3, 'Cómo te presentás', DG_TIPO_C[S.t]]);
+    if (S.r != null && !S.skipR) a.push([4, 'Sector', S.r === 'gen' ? 'Otro sector' : DG_RUB_C[S.r]]);
+    return a;
+  };
+  const ansHTML = inline => {
+    const a = answers(); if (!a.length) return '';
+    return inline
+      ? `<p class="ix-ansl"><span class="ix-gl">Tus respuestas</span> ${a.map(([k, l, t]) => `<button type="button" class="ix-gw" data-k="${k}" aria-label="Cambiar ${esc(l)}: ${esc(t)}">${esc(t)}</button>`).join('<span aria-hidden="true"> · </span>')}</p>`
+      : `<div class="ix-ans"><p class="ix-gl">Tus respuestas</p><ul>${a.map(([k, l, t]) => `<li><span class="ix-al">${esc(l)}</span><span class="ix-av">${esc(t)}</span><button type="button" class="ix-gw" data-k="${k}" aria-label="Cambiar ${esc(l)}: ${esc(t)}">Cambiar</button></li>`).join('')}</ul></div>`;
+  };
+  const prev = k => k === 5 && S.skipR ? 3 : k === 3 && dgSubs(S.c).length < 2 ? 1 : k - 1;
+  const side = (k, qt, help, n) => `<div class="ix-side">
+      <p class="ix-pn">${k > 4 ? 'Listo' : `Paso ${k} de 4`}${n != null ? `<span> · ${plur(n, 'apoyo posible', 'apoyos posibles')}</span>` : ''}</p>
+      <h3 class="ix-q" id="ix-q" tabindex="-1">${qt}</h3>${help ? `<p class="ix-qh">${help}</p>` : ''}
+      ${k === 1 ? '<p class="ix-go">Empezá eligiendo una opción <span aria-hidden="true">→</span></p>' : ansHTML(false)}
+      ${k > 1 ? '<button type="button" class="ix-back"><span aria-hidden="true">←</span> Volver</button>' : ''}
+    </div>`;
   function html() {
     const k = dgStep(S), c = S.c;
-    if (k === 1) return `<div class="ix-intro"><p class="ix-qh">Elegí una opción de la lista y seguimos con:</p><ol class="ix-nx"><li><span>2</span>Qué necesitás exactamente</li><li><span>3</span>Cómo te presentás</li><li><span>4</span>Tu sector</li></ol></div>`;
-    let h = guion();
+    root.dataset.k = k;
+    $$('.ix-bar li', root).forEach((li, i) => { li.className = i + 1 < k ? 'd' : i + 1 === k ? 'c' : ''; });
+    if (k === 1) {
+      return side(1, '¿Qué querés lograr?', 'Respondé 4 preguntas y te mostramos los apoyos para tu empresa.') +
+        `<div class="ix-stage">${optList(CAT_ORD.map(x => ['c', x, CAT[x].n, byCat(x).length]), 'c2')}</div>`;
+    }
     if (k === 2) {
-      h = `<p class="ix-d">${esc(CAT[c].d)}</p>` + h;
       const subs = dgSubs(c);
-      h += qBlock(2, SUB_Q[c], '', subs.map(o => opt('s', o.id, o.t, o.ls.length)).join('') + opt('s', '*', 'Todas estas opciones', byCat(c).length), byCat(c).length);
-    } else if (k === 3) {
-      const n0 = dgBase(S).length;
-      h += qBlock(3, '¿Cómo te presentás?', 'Te identificás como…', DG_TIPO.map(([v, t, help]) => opt('t', v, t, dgTipo(S, v).length, help)).join(''), n0);
-    } else if (k === 4) {
+      return side(2, esc(SUB_Q[c]), esc(CAT[c].d), byCat(c).length) +
+        `<div class="ix-stage">${optList(subs.map(o => ['s', o.id, o.t, o.ls.length, '', '', S.s === o.id]), subs.length > 6 ? 'c2' : 'c2')}
+        <button type="button" class="ix-all" data-k="s" data-v="*">No sé todavía, mostrame todo <span aria-hidden="true">→</span></button></div>`;
+    }
+    if (k === 3) {
+      return side(3, '¿Cómo te presentás?', 'Algunos apoyos son solo para emprendimientos o cooperativas.', dgBase(S).length) +
+        `<div class="ix-stage">${optList(DG_TIPO.map(([v, t, help]) => ['t', v, t, dgTipo(S, v).length, help, '', S.t === v]), 'c3')}</div>`;
+    }
+    // paso 4 y resultado: a todo el ancho, con tarjetas
+    let h = `<div class="ix-top"><p class="ix-pn">${k > 4 ? 'Listo' : 'Paso 4 de 4'}</p>${ansHTML(true)}<button type="button" class="ix-back"><span aria-hidden="true">←</span> Volver</button></div>`;
+    if (k === 4) {
       const g = dgGen(S).length;
       const rs = DG_RUBRO.slice(1).map(([v, t]) => [v, t, dgOwn(S, v).length]).filter(x => x[2]);
-      h += qBlock(4, '¿Tu actividad pertenece a alguno de estos sectores?', 'Algunos sectores tienen apoyos propios que se suman a los generales.',
-        rs.map(([v, t, n]) => opt('r', v, t, n, '', `+${n} ${n === 1 ? 'apoyo propio' : 'apoyos propios'}`)).join('') + opt('r', 'gen', 'No, a otro sector', g), dgTipo(S, S.t).length);
-    } else {
-      const R = dgRes(S), hoy = sortL(R.all.filter(l => l.est === 'disponible')).slice(0, 3);
-      const rest = sortL(R.all.filter(l => !hoy.includes(l))), shown = S.all ? rest : rest.slice(0, IX_LIM);
-      h += `<div class="ix-res">${bars(5)}<h3 class="ix-q ix-rh" id="ix-q" tabindex="-1">${R.all.length ? `Encontramos <b>${plur(R.all.length, 'apoyo', 'apoyos')}</b> para vos` : 'No encontramos apoyos para esta combinación'}${R.own.length ? `<small> · ${R.own.length} ${R.own.length === 1 ? 'es' : 'son'} para tu sector</small>` : ''}</h3>
-        ${hoy.length ? `<p class="ix-sh">Para pedir hoy</p><ul class="ix-cards">${hoy.map(l => crd(l, R.own.includes(l))).join('')}</ul>` : ''}
-        ${rest.length ? `<p class="ix-sh">${hoy.length ? 'Más apoyos' : 'Los apoyos'} <span>abren pronto o están cerrados por ahora</span></p><ul class="ix-rs">${shown.map(l => row(l, R.own.includes(l))).join('')}</ul>` : ''}
-        ${rest.length > shown.length ? `<button type="button" class="ix-more">Ver ${plur(rest.length - shown.length, 'apoyo más', 'apoyos más')}</button>` : ''}
-        <p class="ix-end"><button type="button" class="ix-cp">Copiar enlace a este resultado</button></p></div>`;
+      const pre = sortL(dgTipo(S, S.t)), preV = S.all ? pre : pre.slice(0, IX_LIM);
+      h += `<div class="ix-sec4"><h3 class="ix-q" id="ix-q" tabindex="-1">¿Tu actividad es de alguno de estos sectores?</h3><p class="ix-qh">Algunos sectores suman apoyos propios. Si no, estos ya te sirven.</p>
+        <ul class="ix-sl">${rs.map(([v, t, n]) => `<li><button type="button" class="ix-qo ix-sx" data-k="r" data-v="${v}">${esc(t)} <span>+${n}</span></button></li>`).join('')}<li><button type="button" class="ix-qo ix-sx" data-k="r" data-v="gen">No, es de otro sector <span>${g}</span></button></li></ul></div>
+        <div class="ix-res"><p class="ix-sh">${plur(pre.length, 'apoyo te sirve', 'apoyos te sirven')} <span>con lo que respondiste</span></p><ul class="ix-cards">${preV.map(l => crd(l, false)).join('')}</ul>${pre.length > preV.length ? `<button type="button" class="ix-more">Ver ${plur(pre.length - preV.length, 'apoyo más', 'apoyos más')}</button>` : ''}</div>`;
+      return h;
     }
+    const R = dgRes(S), hoy = sortL(R.all.filter(l => l.est === 'disponible'));
+    const rest = sortL(R.all.filter(l => !hoy.includes(l))), shown = S.all ? rest : rest.slice(0, IX_LIM);
+    h += `<div class="ix-res"><h3 class="ix-q ix-rh" id="ix-q" tabindex="-1">${R.all.length ? `Encontramos <b>${plur(R.all.length, 'apoyo', 'apoyos')}</b> para tu empresa` : 'No encontramos apoyos para esta combinación'}${R.own.length ? `<small> · ${R.own.length} ${R.own.length === 1 ? 'es' : 'son'} para tu sector</small>` : ''}</h3>
+      ${hoy.length ? `<p class="ix-sh">Para pedir hoy <span>${hoy.length}</span></p><ul class="ix-cards">${hoy.map(l => crd(l, R.own.includes(l))).join('')}</ul>` : ''}
+      ${rest.length ? `<p class="ix-sh">Abren pronto o están cerrados por ahora <span>${rest.length}</span></p><ul class="ix-cards">${shown.map(l => crd(l, R.own.includes(l))).join('')}</ul>` : ''}
+      ${rest.length > shown.length ? `<button type="button" class="ix-more">Ver ${plur(rest.length - shown.length, 'apoyo más', 'apoyos más')}</button>` : ''}
+      <p class="ix-end"><button type="button" class="ix-cp">Copiar enlace a este resultado</button><button type="button" class="ix-gw ix-reset" data-k="1">Empezar de nuevo</button></p></div>`;
     return h;
   }
-  let pend;
-  function draw(how = 'enter', fly) {
+  let pend, hAnim;
+  // dibuja el paso; el alto de la tarjeta acompaña el cambio (se mide antes y después, y vuelve a «auto»)
+  function draw(how = 'enter', dir = 1) {
     clearTimeout(pend);
     pan.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    hAnim?.cancel();
+    const h0 = pan.offsetHeight;
     pan.innerHTML = html();
+    root.classList.toggle('wide', dgStep(S) >= 4);
     const k = dgStep(S);
     if (how !== 'still') {
-      enter([...$$(fly ? '.ix-d,.ix-k,.ix-q,.ix-qh' : '.ix-d,.ix-gu,.ix-k,.ix-q,.ix-qh', pan)], { dur: 200, step: 0, max: 9 });
-      if (fly) { const w = $(`.ix-gw[data-k="${fly.k}"]`, pan); if (w) { const l = w.getBoundingClientRect(), sc = fly.r.height / Math.max(1, l.height);
-        w.style.transformOrigin = 'left top';
-        w.animate([{ transform: `translate(${fly.r.left - l.left}px,${fly.r.top - l.top}px) scale(${Math.min(1.25, Math.max(.8, sc))})`, textDecorationColor: 'transparent' }, { transform: 'none', textDecorationColor: 'transparent', offset: .8 }, { transform: 'none' }], { duration: 380, easing: E });
-        $$('.ix-gw', pan).forEach(x => { if (x !== w) x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 200 }); }); } }
-      if (k < 5) enter($$('.ix-qs li', pan), { delay: 80 });
-      else { const cs = $$('.ix-cards .ix-c', pan); enter(cs, { delay: 80, step: 0, dur: 220, y: 6 }); enter($$('.ix-r', pan), { delay: 120, step: 40, max: 6, dur: 220, y: 6 }); }
+      const h1 = pan.offsetHeight;
+      if (!RM.matches && h0 && h0 !== h1) {
+        hAnim = pan.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 280, easing: E });
+        pan.style.overflow = 'hidden'; hAnim.finished.then(() => { pan.style.overflow = ''; }, () => { pan.style.overflow = ''; });
+      }
+      const y = 8 * dir;
+      enter($$('.ix-pn,.ix-q,.ix-qh,.ix-go,.ix-ans,.ix-ansl,.ix-back', pan), { dur: 220, step: 20, max: 4, y });
+      enter($$('.ix-qs li,.ix-sl li', pan), { delay: 90, step: 30, max: 6, y });
+      enter($$('.ix-all', pan), { delay: 260, y });
+      enter($$('.ix-cards .ix-c', pan), { delay: 160, step: 40, max: 4, dur: 260, y: 12 * dir });
     }
     wire();
-    if (how === 'enter' || how === 'focus') { const qh = $('#ix-q', pan); qh?.focus({ preventScroll: true }); const r = pan.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * .8) pan.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' }); }
+    if (how === 'enter') {
+      $('#ix-q', pan)?.focus({ preventScroll: true });
+      const r = root.getBoundingClientRect();
+      if (r.top < 64 || r.top > innerHeight * .6) root.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
+    }
     url();
   }
   function wire() {
-    $$('.ix-qo', pan).forEach(b => b.addEventListener('click', () => choose(b)));
+    $$('.ix-qo:not(:disabled),.ix-all', pan).forEach(b => b.addEventListener('click', () => choose(b)));
     $$('.ix-gw', pan).forEach(b => b.addEventListener('click', () => back(+b.dataset.k)));
-    $('.ix-more', pan)?.addEventListener('click', () => { S.all = true; draw('still'); $$('.ix-rb', pan)[IX_LIM]?.focus(); });
+    $('.ix-back', pan)?.addEventListener('click', () => back(prev(dgStep(S))));
+    $('.ix-more', pan)?.addEventListener('click', () => { const n = $$('.ix-c a', pan).length; S.all = true; draw('still'); $$('.ix-c a', pan)[n]?.focus(); });
     $('.ix-cp', pan)?.addEventListener('click', () => { const u = location.href; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => toast('Copiamos el enlace a este resultado.'), () => toast('Copiá el enlace desde la barra del navegador.')); });
-    $$('.ix-rb', pan).forEach(b => b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true', d = $('#' + CSS.escape(b.getAttribute('aria-controls')), pan); b.setAttribute('aria-expanded', open); d.hidden = !open; b.closest('.ix-r').classList.toggle('open', open); if (open) enter([d], { dur: 160, y: 4 }); }));
   }
-  // el estado cambia al instante; la animación solo lo acompaña (las otras opciones se apagan y entra la siguiente pregunta)
+  // el estado cambia al instante; la animación lo acompaña: la elegida se marca, las otras se apagan y entra la siguiente
   function choose(b) {
     const k = b.dataset.k, v = b.dataset.v;
-    S[k] = v; S.all = false;
-    if (k === 's') { S.t = null; S.r = null; }
-    if (k === 't') { S.r = null; }
-    S.skipR = false;
+    if (k === 'c') { S.c = v; S.s = dgSubs(v).length < 2 ? '*' : null; S.t = null; S.r = null; }
+    else {
+      S[k] = v;
+      if (k === 's') { S.t = null; S.r = null; }
+      if (k === 't') { S.r = null; }
+    }
+    S.all = false; S.skipR = false;
     if (S.t != null && S.r == null && DG_RUBRO.slice(1).every(([r]) => !dgOwn(S, r).length)) { S.r = 'gen'; S.skipR = true; }
-    const n = dgStep(S) === 5 ? dgRes(S).all.length : null;
-    st(n != null ? `Encontramos ${plur(n, 'apoyo', 'apoyos')}.` : `Pregunta ${dgStep(S)} de 4.`);
+    const s = dgStep(S);
+    st(s === 5 ? `Encontramos ${plur(dgRes(S).all.length, 'apoyo', 'apoyos')}.` : `Paso ${s} de 4.`);
     if (RM.matches) { draw('enter'); return; }
-    const fly = dgStep(S) === 4 && S.skipR ? null : { k: { s: 2, t: 3, r: 4 }[k], r: $('.ix-ql>span', b).getBoundingClientRect() };
-    $$('.ix-qo', pan).forEach(x => { if (x !== b) x.closest('li').animate([{ opacity: 1 }, { opacity: .15 }], { duration: 140, fill: 'forwards' }); });
-    b.classList.add('on');
-    clearTimeout(pend); pend = setTimeout(() => { if (fly) fly.r = $('.ix-ql>span', b).getBoundingClientRect(); draw('enter', fly); }, 200);
+    b.classList.add('sel');
+    $$('.ix-qs li,.ix-sl li,.ix-all', pan).forEach(x => { if (!x.contains(b)) x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, delay: 60, easing: 'ease-out', fill: 'forwards' }); });
+    clearTimeout(pend); pend = setTimeout(() => draw('enter'), 300);
   }
   function back(k) {
+    if (k <= 1) { S.c = null; S.s = null; S.t = null; S.r = null; }
     if (k === 2) { S.s = null; S.t = null; S.r = null; }
     if (k === 3) { S.t = null; S.r = null; }
     if (k === 4) { S.r = null; }
     S.skipR = false; S.all = false;
-    draw('enter');
+    if (S.t != null && S.r == null && DG_RUBRO.slice(1).every(([r]) => !dgOwn(S, r).length)) { S.t = null; }
+    st(`Paso ${dgStep(S)} de 4.`);
+    draw('enter', -1);
   }
   function url() {
-    if (!S.c) return;
+    if (!S.c) { if (/^#\/\?n=/.test(location.hash)) history.replaceState(null, '', '#/'); return; }
     const p = new URLSearchParams({ n: S.c });
     if (S.s != null) p.set('s', S.s); if (S.t != null) p.set('t', S.t); if (S.r != null && !S.skipR) p.set('r', S.r);
     const h = '#/?' + p.toString().replace(/%2A/g, '*'); if (location.hash !== h) history.replaceState(null, '', h);
   }
-  function select(c, how = 'enter') {
-    const b = ob.find(x => x.dataset.c === c); if (!b) return;
-    if (S.c === c && !mob()) { if (dgStep(S) > 2) back(2); return; }
-    if (S.c === c && mob() && pli.isConnected) { S.c = null; b.setAttribute('aria-pressed', false); root.classList.remove('has'); pli.remove(); return; }
-    S.c = c; S.s = null; S.t = null; S.r = null; S.skipR = false; S.all = false;
-    if (dgSubs(c).length < 2) S.s = '*';
-    ob.forEach(x => x.setAttribute('aria-pressed', x === b));
-    roving(b); root.classList.add('has'); dock(b);
-    draw(how);
-    st(`${CAT[c].n}. Pregunta ${dgStep(S)} de 4.`);
-  }
-  const roving = b => { ob.forEach(x => x.tabIndex = -1); if (b) b.tabIndex = 0; };
-  ob.forEach((b, i) => {
-    b.addEventListener('click', () => select(b.dataset.c));
-    b.addEventListener('keydown', e => {
-      const k = { ArrowDown: 1, ArrowUp: -1, Home: 'h', End: 'e' }[e.key];
-      if (k === undefined) return;
-      e.preventDefault();
-      const j = k === 'h' ? 0 : k === 'e' ? ob.length - 1 : (i + k + ob.length) % ob.length;
-      roving(ob[j]); ob[j].focus();
-    });
-  });
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const b = ob.find(x => x.dataset.c === S.c); if (b) dock(b); else if (!mob() && !pan.isConnected) { root.append(pan); pli.remove(); } }, 120); }, { passive: true });
   // enlace directo: #/?n=financiar&s=equipos&t=empresa&r=tur (también acepta ?obj= de antes)
   const c0 = q && (q.get('n') || q.get('obj'));
   const go = () => requestAnimationFrame(() => $('#rueda', app).scrollIntoView({ block: 'start' }));
   if (c0 && CAT[c0]) {
-    select(c0, 'still');
+    S.c = c0; if (dgSubs(c0).length < 2) S.s = '*';
     const s0 = q.get('s'), t0 = q.get('t'), r0 = q.get('r');
     if (s0 && (s0 === '*' || dgSubs(c0).some(o => o.id === s0))) {
       S.s = s0;
@@ -1114,7 +1320,7 @@ function idxInit(app, q) {
     }
     draw('still'); go();
   } else {
-    if (!mob()) draw('still');
+    draw('still');
     if (q && q.get('diag') != null) go();
   }
 }
@@ -1135,13 +1341,19 @@ function vInicio(parts, q) {
     ${evs.length ? `<ul class="evs">${evs.map(e => evItem(e)).join('')}</ul>` : '<p class="muted">No hay fechas publicadas para ese mes.</p>'}</div>`;
   return {
     html: `
+    
     <section class="hero" aria-labelledby="h-ini">
       <div class="hero-ph">
         <img src="img/u-industria.webp" alt="" width="1600" height="1000" fetchpriority="high">
         <div class="hero-in">
           <p class="crumb"><span>Uruguay Innova</span><span aria-hidden="true">/</span><span>Apoyos a empresas</span></p>
           <h1 id="h-ini" class="warm"><span class="g">Encontrá los apoyos</span> para hacer crecer tu empresa</h1>
-          <div class="hero-cta"><a class="btn ghost plus" href="#/agenda">Ver la agenda</a></div>
+          <form class="ask" id="ask-h" role="search" style="margin-top:26px">
+            <label for="q-h">Buscá por lo que querés lograr</label>
+            <div class="ask-in"><input id="q-h" type="search" placeholder="Ej.: exportar, contratar personal, proteger mi marca" autocomplete="off"><button class="btn">Buscar</button></div>
+            <p class="hint">Busca en ${L.length} líneas de apoyo y ${SV.length} servicios públicos.</p>
+          </form>
+          <div class="hero-cta"><a class="btn ghost plus" href="#/agenda">Ver convocatorias abiertas</a></div>
           ${saved ? `<div class="resume"><span>Tenés una ruta de apoyos guardada en este navegador.</span><a class="btn sm sec2" href="${esc(saved)}">Retomar mi ruta</a></div>` : ''}
         </div>
       </div>
@@ -1158,13 +1370,22 @@ function vInicio(parts, q) {
       </aside>
     </div>
 
+    <div class="wrap ib-home"><div class="ib-root" data-v="home"></div></div>
+
     ${idxHTML()}
 
     ${cabezalHTML()}
 
+    ${SV.length ? `<section class="wrap sv-home" aria-labelledby="h-svh" data-reveal>
+      <div class="sv-home-t"><p class="sc-k">Además de los apoyos</p><h2 id="h-svh"><span class="g">Servicios públicos</span> abiertos todo el año</h2>
+        <p>Trámites, certificados, información de mercados y asesoramiento que pedís cuando los necesitás, sin esperar un llamado. Por ejemplo: Certificado Pyme, VUCE, TU Exporta, registro de marcas o Vía Trabajo.</p>
+        <a class="btn sec2" href="#/servicios">Ver los ${SV.length} servicios públicos</a></div>
+      <ul class="sv-home-c">${['SRV-006', 'SRV-009', 'SRV-018', 'SRV-035'].map(k => { const s = SVB[k]; return s ? `<li><a href="#/servicios?cat=${encodeURIComponent(s.cat)}"><img src="img/m/${k}.svg" alt="" width="400" height="170" loading="lazy"><b>${esc(SV_CAT_T[s.cat])}</b></a></li>` : ''; }).join('')}</ul>
+    </section>` : ''}
 `,
     after(app) {
       $$('[data-ex]', app).forEach(b => b.addEventListener('click', () => { location.hash = '#/buscar?q=' + encodeURIComponent(b.dataset.ex); }));
+      $('#ask-h', app).addEventListener('submit', e => { e.preventDefault(); const v = $('#q-h', app).value.trim(); location.hash = '#/buscar' + (v ? '?q=' + encodeURIComponent(v) : ''); });
       idxInit(app, q);
       cabezalInit(app);
     }
@@ -1321,6 +1542,7 @@ function vRuta(parts, q) {
         ${filtersHTML(all, f)}
         <div id="groups" aria-live="polite">${groupsHTML(all, limit)}</div>
       </div>
+      <div id="sv-cmp">${svBlock(svFor(a), { h: 'Servicios públicos que pueden servirle a tu empresa', d: 'Elegidos según tus respuestas. No son convocatorias: los pedís cuando los necesitás y en general son gratuitos. Varios te preparan para pedir los apoyos de arriba.', href: '#/servicios?' + qsAns(a) })}</div>
     </div>`,
   after(app) {
     const redraw = () => { $('#groups', app).innerHTML = groupsHTML(applyF(all, f), limit); };
@@ -1340,8 +1562,7 @@ function vRuta(parts, q) {
 function interpret(q) {
   const n = norm(q);
   const needs = Object.entries(KW).filter(([, ks]) => ks.some(k => n.includes(k))).map(([id]) => id);
-  const toks = n.split(/[^a-z0-9+]+/).filter(t => t.length >= 3 && !STOP.has(t));
-  return { needs, toks };
+  return { needs, toks: searchToks(q) };
 }
 function vBuscar(parts, q) {
   const text = q.get('q') || '', nec = q.get('nec') || '', inst0 = q.get('inst') || '';
@@ -1361,8 +1582,10 @@ function vBuscar(parts, q) {
   const f = { tipo: [], inst: inst0, tope: false, est: '' }; const limit = { ahora: true, pronto: true, despues: true };
   const draw = () => {
     const r = applyF(list, f);
-    return r.length ? `<p class="muted small">${r.length} ${r.length === 1 ? 'apoyo encontrado' : 'apoyos encontrados'}${f.est ? '' : ', primero los que mejor coinciden'}.</p>${lineCards(r.slice(0, 60).map(x => x.l))}` : '<p class="empty">No encontramos apoyos con esas palabras. Probá con otras, elegí un objetivo o <a href="#/diagnostico?nuevo=1">hacé el diagnóstico</a>.</p>';
+    return r.length ? `<p class="muted small">${r.length} ${r.length === 1 ? 'apoyo encontrado' : 'apoyos encontrados'}${f.est ? '' : ', primero los que mejor coinciden'}.</p>${lineCards(r.slice(0, 60).map(x => x.l))}` : `<p class="empty">No encontramos apoyos con esas palabras. Probá con otras, elegí un objetivo o <a href="#/diagnostico?nuevo=1">hacé el diagnóstico</a>.${svs.length ? ' Abajo hay servicios públicos que coinciden con tu búsqueda.' : ''}</p>`;
   };
+  const svs = (it.needs.length || it.toks.length) ? SV.map(s => ({ s, sc: svScore(s, it) })).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.s) : [];
+  const svo = { h: 'Servicios públicos relacionados con tu búsqueda' };
   return { title: 'Buscar apoyos', crumbs: [['#/buscar', 'Buscar apoyos']], html: `
     ${phead(`
         <p class="kick">Buscador</p><h1><span class="g">Buscar</span> apoyos</h1>
@@ -1370,15 +1593,20 @@ function vBuscar(parts, q) {
           <label for="q2">Contanos qué necesita tu empresa</label>
           <div class="ask-in"><input id="q2" type="search" value="${esc(text)}" placeholder="Ej.: certificar calidad para vender al Estado" autocomplete="off"><button class="btn">Buscar</button></div>
         </form>
+        <div class="ib-root ib-sm" data-v="buscar"></div>
         ${it.needs.length ? `<p class="small" style="margin-top:12px">Entendimos que buscás: ${it.needs.map(n => `<b>${esc(NEED[n])}</b>`).join(', ')}.</p>` : ''}
         <div class="chips" style="margin-top:12px" aria-label="Filtrar por objetivo">${DATA.necesidades.map(n => `<a class="chip" href="#/buscar?nec=${n.id}" aria-pressed="${n.id === nec}">${esc(n.titulo)}</a>`).join('')}</div>
-        <p class="note">Hipótesis de diseño: el buscador interpreta palabras clave y sinónimos frecuentes. Una versión real podría sumar un asistente conversacional con respuestas citadas a la ficha.</p>
+        ${(it.needs.length || it.toks.length) ? `<p class="small sr-n" style="margin-top:14px"><b>${plur(list.length, 'apoyo', 'apoyos')}</b> y <b>${plur(svs.length, 'servicio público', 'servicios públicos')}</b> coinciden.${svs.length ? ' <button class="lnk" type="button" id="go-sv">Ir a los servicios</button>' : ''}</p>` : ''}
+        <p class="note">El buscador encuentra palabras, raíces y sinónimos frecuentes en las fichas de apoyos y de servicios. No usa inteligencia artificial: probá con lo que querés lograr («contratar», «exportar», «proteger mi marca»).</p>
       `)}<div class="wrap">
       <div class="route-wrap">${filtersHTML(list, f, { estado: true })}<div id="res" aria-live="polite">${draw()}</div></div>
+      <div id="sv-cmp">${svBlock(svs, svo)}</div>
     </div>`,
   after(app) {
     $('#ask2', app).addEventListener('submit', e => { e.preventDefault(); const v = $('#q2', app).value.trim(); scanThen(e.currentTarget, () => { location.hash = '#/buscar' + (v ? '?q=' + encodeURIComponent(v) : ''); }); });
     bindFilters(app, f, () => { $('#res', app).innerHTML = draw(); });
+    svBlockInit($('#sv-cmp', app), svs, svo);
+    const g = $('#go-sv', app); if (g) g.addEventListener('click', () => { const t = $('#sv-cmp', app); t.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); const h = $('h2', t); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); });
     void limit;
   } };
 }
@@ -1483,6 +1711,7 @@ function vFicha(parts, q) {
           ${ficha ? `<a class="btn warm" href="${esc(ficha)}" target="_blank" rel="noopener noreferrer">Ir a la web oficial de ${esc(l.inst)}<span class="vh"> (se abre en otra pestaña)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>` : ''}
           <p>La postulación se hace en el sitio de ${esc(I.nombre || l.inst)}. Este portal no recibe solicitudes.</p>
         </div>
+        ${(sv => sv.length ? `<div class="box sv-side"><p class="sc-k">Servicios públicos</p><h2 style="font-size:18px">Te pueden ayudar con este apoyo</h2><ul class="docs">${sv.map(x => `<li><a href="#/servicio/${encodeURIComponent(x.id)}">${esc(x.tit)}</a> <span class="muted small">· ${esc(x.n)} · ${esc(svCosto(x))}</span></li>`).join('')}</ul></div>` : '')(svDeLinea(l))}
         ${rel.length ? `<div class="box"><h2 style="font-size:18px">También abiertos para este objetivo</h2><ul class="docs">${rel.map(r => `<li><a href="#/apoyo/${encodeURIComponent(r.id)}">${esc(r.ins)}</a> <span class="muted small">· ${esc(r.inst)}</span></li>`).join('')}</ul></div>` : ''}
       </aside>
     </div>`,
@@ -1569,9 +1798,10 @@ function vAgenda(parts, q) {
     <button type="button" role="tab" id="ag-tc" aria-controls="ag-lane" aria-selected="${lane === 'c'}" data-lane="c"><span class="ag-sk">Cerrados</span><b data-n="${n.c}">${n.c}</b><span class="ag-sh"><i class="g"></i><b>${n.ap}</b> abren pronto</span></button>
     <span class="ag-ind" aria-hidden="true"></span>`;
   const g0 = groups();
-  return { title: 'Agenda', crumbs: [['#/agenda', 'Agenda']], html: `
-    ${phead(`<p class="kick">Agenda de convocatorias</p><h1>Qué podés pedir hoy <span class="g">y qué se viene</span></h1>
-        <p class="lede">Primero, lo que está abierto y cierra pronto. Después, lo que está cerrado y abre en los próximos meses. Datos al ${fdl(REF)}.</p>`)}
+  return { title: 'Convocatorias', crumbs: [['#/agenda', 'Convocatorias']], html: `
+    ${phead(`<p class="kick">Convocatorias</p><h1>Qué podés pedir hoy <span class="g">y qué se viene</span></h1>
+        <p class="lede">Primero, lo que está abierto y cierra pronto. Después, lo que está cerrado y abre en los próximos meses. Datos al ${fdl(REF)}.</p>
+        <div class="ib-root ib-sm" data-v="agenda"></div>`)}
     <div class="wrap ag2">
       <div class="ag-sum" role="tablist" aria-label="Estado de los apoyos" data-lane="${lane}">${sum(counts(g0))}</div>
       <form class="ag-f" id="agf" aria-label="Filtrar la agenda">
