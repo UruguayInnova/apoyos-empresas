@@ -74,17 +74,18 @@ const BW = 200, BH = 72;                                          // caja de cad
    Los que ya pasaron se acumulan en una fila compacta abajo a la izquierda, uno al lado del otro. */
 function geo(W) {
   if (W >= 760) {
-    const H = 250, gap = 26, s = Math.min(1, (W - (N - 1) * gap) / N / BW);
-    const rowY = 112, step = BW * s + gap;
+    // banda ancha y baja: el contenido se reparte a lo ancho, no a lo alto
+    const H = 172, gap = 30, s = Math.min(0.78, (W - (N - 1) * gap) / N / BW);
+    const rowY = 54, step = BW * s + gap;
     const x0 = (W - (N * BW * s + (N - 1) * gap)) / 2;
-    const ks = Math.min(0.36, (W * 0.7 / N - 18) / BW);
+    const ks = Math.min(0.32, (W * 0.7 / N - 18) / BW);
     return {
       mob: false, H,
-      center: { x: (W - BW) / 2, y: 30, s: 1 },
-      rolY: 118,
+      center: { x: (W - BW * 0.72) / 2, y: 4, s: 0.72 },
+      rolY: 62,
       // acumulados: centrados, ocupan el 70 % del ancho, con el mismo espacio entre ellos
       stack: i => { const sw = W * 0.7 / N; return { x: W * 0.15 + (i + 0.5) * sw - BW * ks / 2, y: H - BH * ks - 2, s: ks }; },
-      plusX: W / 2, plusY: 82, phY: 140,
+      plusX: W / 2, plusY: 40, phY: 82,
       row: i => ({ x: x0 + i * step, y: rowY, s }),
       sep: i => ({ x: x0 + i * step - gap / 2, y: rowY + (BH * s) / 2 }),
       rolRow: i => ({ x: x0 + i * step, y: rowY + BH * s + 6, w: BW * s }),
@@ -136,7 +137,6 @@ export default function Banner({ base = 'img/inst/', v = 'home' }) {
   }, [run, reduce, v, visto]);
 
   const replay = useCallback(() => setRun(r => r + 1), []);
-  const skip = useCallback(() => setSc({ k: 'final' }), []);
   const fin = sc.k === 'final';
   const G = geo(W || 1100);
 
@@ -156,9 +156,7 @@ export default function Banner({ base = 'img/inst/', v = 'home' }) {
     <LazyMotion features={domAnimation} strict>
       <section ref={ref} className={'ib ib-' + v} aria-label="Instituciones que ofrecen los apoyos">
         <p className="ib-k"><span>Uruguay Innova · Apoyos a empresas</span>
-          {!reduce && (fin
-            ? <button type="button" className="ib-re" onClick={replay}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v3h3" /></svg>Ver de nuevo</button>
-            : <button type="button" className="ib-re" onClick={skip}>Saltar</button>)}
+          {!reduce && fin && <button type="button" className="ib-re" onClick={replay}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v3h3" /></svg>Ver de nuevo</button>}
         </p>
         {/* resumen accesible estático: la animación no es la única forma de leerlo */}
         <p className="ib-sr">{INST.map(it => it.n + ' (' + limpio(it.rol) + ')').join(', ')}.</p>

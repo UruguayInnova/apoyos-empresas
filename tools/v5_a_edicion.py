@@ -57,6 +57,9 @@ def perfiles(l, ins):
     for k, v in (('micro', 'micro'), ('peque', 'pequena'), ('mediana', 'mediana'), ('grande', 'grande')):
         if k in tam: p.add(v)
     if 'artesan' in txt: p.add('artesano')
+    # los apoyos propios de cooperativas (INACOOP o con «cooperativ» en el nombre) no se muestran a empresas comunes
+    if 'cooperativa' in p and (ins['organismo_responsable'] == 'INACOOP' or 'cooperativ' in (l['nombre'] + ins['nombre']).lower()):
+        p -= {'micro', 'pequena', 'mediana', 'grande'}
     return sorted(p or {'micro', 'pequena', 'mediana', 'grande'})
 
 roles, canales, montos = {}, {}, {}

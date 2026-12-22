@@ -1164,11 +1164,10 @@ function idxInit(app, q) {
   const crd = (l, own) => `<li class="ix-c"><a href="#/apoyo/${encodeURIComponent(l.id)}">${own ? '<span class="ix-tag">Para tu sector</span>' : ''}<span class="ix-ct">${titEmp(l)}</span>${l.tit ? `<span class="ix-cs">${titular(l)}</span>` : ''}<span class="ix-cf">${fechas(l)}</span><span class="ix-cn">${nameOf(l)} · ${esc(sig(l.inst))}</span><span class="cz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>`;
   const subLab = () => S.s === '*' ? 'Todas las opciones' : dgSubs(S.c).find(o => o.id === S.s)?.t;
   const ARR = '<svg class="ix-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const CHK = '<svg class="ix-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   // una opción: fila con contenedor; la cantidad de apoyos a la derecha; sin apoyos, al final y apagada
   const opt = (k, v, t, n, help, nTxt, sel) => `<li${n ? '' : ' class="off"'}><button type="button" class="ix-qo${sel ? ' sel' : ''}" data-k="${k}" data-v="${v}"${n ? '' : ' disabled aria-disabled="true"'}${sel ? ' aria-pressed="true"' : ''}>
-    <span class="ix-ql"><span class="ix-lt">${esc(t)}</span>${help ? `<small>${esc(help)}</small>` : ''}</span>
-    <span class="ix-n">${n ? (nTxt || plur(n, 'apoyo', 'apoyos')) : 'Sin apoyos por ahora'}</span>${sel ? CHK : ARR}</button></li>`;
+    <span class="ix-p">${PLUS_SVG}</span><span class="ix-ql"><span class="ix-lt">${esc(t)}</span>${help ? `<small>${esc(help)}</small>` : ''}</span>
+    <span class="ix-n">${n ? (nTxt || plur(n, 'apoyo', 'apoyos')) : 'Sin apoyos por ahora'}</span>${ARR}</button></li>`;
   const optList = (items, cls = '') => {
     const on = items.filter(x => x[3]), off = items.filter(x => !x[3]);
     return `<ul class="ix-qs ${cls}">${[...on, ...off].map(x => opt(...x)).join('')}</ul>`;
