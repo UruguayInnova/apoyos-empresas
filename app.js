@@ -340,7 +340,6 @@ function card(l, why, k = 0) {
 const ETAPAS = [
   { k: '01', n: 'Ideación y prueba', s: 'Convertir ideas en proyectos viables.', q: 'Toda transformación empieza con una idea.', q2: 'Probá, validá y conectá conocimiento con oportunidades.', it: [
     { n: 'Sandbox - Entornos controlados de prueba', f: 'Tecnologías emergentes', d: 'Entornos para probar nuevas tecnologías bajo supervisión y condiciones regulatorias especiales.', i: 'U+I · MIEM · AGESIC · ANII · URCDP', ids: ['LIN-2789D956'] },
-    { n: 'Servicios tecnológicos', f: '', d: 'Asistencia técnica para diseñar, desarrollar prototipos y realizar pruebas preliminares de soluciones.', i: 'LATU', ids: [] },
     { n: 'Validación de ideas de negocio', f: 'Emprendimientos · Innovación', d: 'Apoyo económico y acompañamiento para comprobar la viabilidad comercial o técnica de una idea de negocio.', i: 'ANDE · ANII', ids: ['LIN-VIN'] },
     { n: 'PAIE - Programa Integral de Apoyo a Emprendimientos', f: 'Emprendimientos', d: 'Capacitación y asesoramiento desde la idea a la puesta en marcha.', i: 'ANDE', ids: ['LIN-PAIE'] },
     { n: 'Converge', f: 'AgTech · Agro · Clima', d: 'Verificación, validación en condiciones reales y difusión de soluciones digitales para el agro.', i: 'INIA · BID Lab', x: 'Apoyo: ANII.', ids: ['LIN-D747E3B6', 'LIN-B18F8491'] }] },

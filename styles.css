@@ -2005,3 +2005,9 @@ span.ix-tag{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform
 .ix-qs.c3 .ix-qo .ix-n{grid-row:3;grid-column:2;justify-self:start}
 .ix-qs.c3 .ix-qo .ix-ar{display:none}
 .ix-ql small{font-family:inherit;font-style:normal}
+/* pie: el aviso de prototipo ocupa todo el ancho, debajo de las columnas */
+.foot .foot-note{grid-column:1/-1;margin-top:8px;padding-top:16px;border-top:1px solid rgb(255 255 255/.16);color:#cdd6ee}
+/* pie: logo completo de Uruguay Innova, en blanco */
+.foot .foot-logo{display:inline-block;border-radius:var(--r-m);line-height:0}
+.foot .foot-logo img{width:197px;height:auto;display:block}
+.foot .foot-logo:focus-visible{outline:2px solid #fff;outline-offset:6px}
