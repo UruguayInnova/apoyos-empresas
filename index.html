@@ -5,20 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Apoyos a empresas · Uruguay Innova</title>
-<meta name="claude:search" content="Lector de apoyos públicos para empresas en Uruguay (Uruguay Innova). En el inicio, «¿Qué necesita tu empresa?» es un diagnóstico básico de cuatro preguntas: qué querés lograr (ocho necesidades), qué necesitás exactamente, cómo te presentás (emprendimiento, empresa o cooperativa) y si pertenece a algún sector (los sectores con apoyos propios suman a los generales; también se puede responder «No, otros»). El resultado muestra lo que se puede pedir hoy y el resto de los apoyos en filas, con enlace para compartir. También: instrumentos por etapas, agenda de qué está abierto y qué abre pronto, fichas de cada instrumento e instituciones. Además: un buscador sin IA que busca en apoyos y servicios, y una sección de servicios públicos abiertos todo el año (trámites, certificados, información de mercados, asesoramiento) con tarjeta ilustrada y enlace al sitio oficial; en la ruta del diagnóstico se muestran los servicios que coinciden con las respuestas.">
+<meta name="claude:search" content="Lector de instrumentos públicos para empresas en Uruguay (Uruguay Innova). En el inicio, «¿Qué necesita tu empresa?» es un diagnóstico básico de cuatro preguntas: qué querés lograr (ocho necesidades), qué necesitás exactamente, cómo te presentás (emprendimiento, empresa o cooperativa) y si pertenece a algún sector (los sectores con instrumentos propios suman a los generales; también se puede responder «No, otros»). El resultado muestra lo que se puede pedir hoy y el resto de los instrumentos en filas, con enlace para compartir. También: instrumentos por etapas, agenda de qué está abierto y qué abre pronto, fichas de cada instrumento e instituciones. Además: un buscador sin IA que busca en instrumentos y servicios, y una sección de servicios de apoyo abiertos todo el año (trámites, certificados, información de mercados, asesoramiento) con tarjeta ilustrada y enlace al sitio oficial; en la ruta del diagnóstico se muestran los servicios que coinciden con las respuestas.">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Prototipo navegable: encontrá los apoyos públicos para hacer crecer tu empresa en Uruguay.">
+<meta name="description" content="Prototipo navegable: encontrá los instrumentos públicos para hacer crecer tu empresa en Uruguay.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script src="banner.js" defer></script>
-<style>
-  .foot .wrap{max-width:none;padding-block:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-  .foot .foot-meta{font-size:12px;line-height:1.55;width:100%;min-width:0}
-  .foot .foot-meta p+p{margin-top:4px}
-</style>
 </head>
 <body>
 <script>if (!/^#\/[^?]/.test(location.hash)) document.body.classList.add('home');</script>
@@ -34,7 +29,7 @@
       <a href="#/buscar" data-nav="buscar" class="nav-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Buscar instrumentos</a>
       <a href="#/etapas" data-nav="etapas">Instrumentos por etapa</a>
       <a href="#/agenda" data-nav="agenda">Convocatorias</a>
-      <a href="#/servicios" data-nav="servicios">Servicios</a>
+      <a href="#/servicios" data-nav="servicios">Servicios de apoyo</a>
       <a href="#/instituciones" data-nav="instituciones">Instituciones</a>
     </nav>
   </div>
@@ -42,20 +37,24 @@
 </header>
 
 <main id="contenido" tabindex="-1">
-  <div id="app" aria-live="off"><div class="boot"><section class="hero" aria-hidden="true"><div class="hero-ph"></div></section><div class="wrap sec"><p class="muted">Cargando el catálogo de apoyos…</p></div></div></div>
+  <div id="app" aria-live="off"><div class="boot"><section class="hero" aria-hidden="true"><div class="hero-ph"></div></section><div class="wrap sec"><p class="muted">Cargando el catálogo de instrumentos…</p></div></div></div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
     <div>
       <a class="brand" href="#/"><img class="brand-logo" src="img/u-mas-i.svg" alt="Uruguay Innova" width="81" height="26"><span class="bar" aria-hidden="true"></span><span class="brand-t">Uruguay Innova<br><b>Apoyos a empresas</b></span><span class="vh">: inicio</span></a>
+      <div class="firma-w"><div class="firma" id="firma" role="img" aria-label="Ocho barras, una por institución, con el más de U+I arriba a la izquierda"></div><p>Ocho instituciones, <b>un solo lugar</b>.</p></div>
+      <p style="margin-top:12px">Prototipo navegable. No es un sitio oficial ni recibe postulaciones: cada instrumento se tramita en la web de la institución que lo ofrece.</p>
     </div>
-    <div class="foot-meta">
+    <div>
       <p><b>Fecha de corte de los datos:</b> <span data-corte>—</span></p>
-      <p data-origen></p>
+      <p data-origen style="margin-top:6px"></p>
+    </div>
+    <div>
       <p><b>Fuentes:</b> sitios y bases oficiales de ANDE, ANII, INACOOP, INEFOP, INIA, LATU, MIEM y Uruguay XXI, enlazadas en cada ficha.</p>
-      <p>Las fechas marcadas como <b>estimadas</b> repiten la ventana de 2026 y no están confirmadas. Fotos: imágenes ilustrativas. Los micrográficos identifican los servicios públicos; las fotos, los apoyos.</p>
-      <p><b>Servicios públicos:</b> fichas oficiales de gub.uy, VUCE, Uruguay XXI, ANDE, INACOOP e INIA, enlazadas en cada servicio.</p>
+      <p style="margin-top:6px">Las fechas marcadas como <b>estimadas</b> repiten la ventana de 2026 y no están confirmadas. Fotos: imágenes ilustrativas. Los micrográficos identifican los servicios de apoyo; las fotos, los instrumentos.</p>
+      <p style="margin-top:6px"><b>Servicios de apoyo:</b> fichas oficiales de gub.uy, VUCE, Uruguay XXI, ANDE, INACOOP e INIA, enlazadas en cada servicio.</p>
     </div>
   </div>
 </footer>

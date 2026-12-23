@@ -202,7 +202,7 @@ function distHTML(ls, legend = false) {
   const d = instsOf(ls);
   if (!d.length) return '';
   const lab = d.map(([i, n]) => `${sig(i)} ${n}`).join(', ');
-  return `<div class="dist${legend ? ' lg' : ''}"><div class="dist-b" role="img" aria-label="Quién ofrece estos apoyos: ${esc(lab)}">${d.map(([i, n], k) => `<i style="--n:${n};--c:${instCol(i)};--k:${k}"></i>`).join('')}</div>${legend ? `<p class="dist-l" aria-hidden="true"><span class="dist-t">Quién los ofrece</span>${d.map(([i, n]) => `<span style="--c:${instCol(i)}">${esc(sig(i))} ${n}</span>`).join('')}</p>` : ''}</div>`;
+  return `<div class="dist${legend ? ' lg' : ''}"><div class="dist-b" role="img" aria-label="Quién ofrece estos instrumentos: ${esc(lab)}">${d.map(([i, n], k) => `<i style="--n:${n};--c:${instCol(i)};--k:${k}"></i>`).join('')}</div>${legend ? `<p class="dist-l" aria-hidden="true"><span class="dist-t">Quién los ofrece</span>${d.map(([i, n]) => `<span style="--c:${instCol(i)}">${esc(sig(i))} ${n}</span>`).join('')}</p>` : ''}</div>`;
 }
 function scanThen(form, go) {
   if (RM.matches) { go(); return; }
@@ -219,12 +219,12 @@ function firmaInit() {
   io.observe(f);
 }
 
-/* ---------- cómo se muestra un apoyo, en todo el sitio ----------
+/* ---------- cómo se muestra un instrumento, en todo el sitio ----------
    1) qué ofrece (el resumen, completo, es lo más visible); 2) nombre del instrumento + institución; 3) tipo y fecha como datos chicos. */
 const KIND_T = [['transferencia no reembolsable', 'Subsidio'], ['credito o financiamiento', 'Préstamo'], ['capital o coinversion', 'Inversión de capital'], ['garantia', 'Garantía'], ['incentivo fiscal', 'Beneficio fiscal'], ['prestacion directa', 'Servicio subsidiado'], ['acceso a infraestructura', 'Acceso a laboratorios y equipos'], ['instrumento de demanda', 'Compra pública'], ['premio', 'Premio'], ['informacion, orientacion', 'Orientación']];
-const kindOf = l => { const n = norm(l.mec || ''); const m = KIND_T.find(([k]) => n.includes(k)); return m ? m[1] : 'Apoyo'; };
+const kindOf = l => { const n = norm(l.mec || ''); const m = KIND_T.find(([k]) => n.includes(k)); return m ? m[1] : 'Instrumento'; };
 const nameOf = l => { const a = norm(l.ins), b = norm(l.lin || ''); if (!b || a.includes(b)) return esc(l.ins); if (b.includes(a)) return esc(l.lin); return esc(l.ins) + ` <span class="of-lin">· ${esc(l.lin)}</span>`; };
-/* foto ilustrativa de fondo según la necesidad principal del apoyo (fotos de pymes, siempre ilustrativas) */
+/* foto ilustrativa de fondo según la necesidad principal del instrumento (fotos de pymes, siempre ilustrativas) */
 const FOTO = { arrancar: ['marroquineria', 'cosmetica', 'indumentaria'], financiar: ['metalurgica', 'arquitectura', 'carpinteria'], innovar: ['producto', 'software', 'cosmetica'], tecnologia: ['software', 'metalurgica', 'producto'], gestion: ['carpinteria', 'textil', 'aceite'], equipo: ['textil', 'indumentaria', 'carpinteria'], vender: ['cafe', 'indumentaria', 'marroquineria'], exportar: ['aceite', 'cafe', 'textil'] };
 /* evita repetir la foto de las tarjetas vecinas (avoid = fotos ya usadas cerca) */
 /* instrumentos sectoriales: la foto muestra ese sector (sector único de la fuente o el nombre del instrumento) */
@@ -250,8 +250,11 @@ const FOTO_PROG = {
   'Trabajos en Espacios Públicos – IM/INACOOP': ['f/carpinteria', 'f/textil'], 'Transforma Territorio': ['f/aceite', 'f/cafe'], 'Uruguay al Mundo': ['f/cafe', 'f/aceite'],
   'Validación de Ideas de Negocios (VIN)': ['f/producto', 'f/cosmetica']
 };
+const FOTO_NUEVAS = {"emprendedora-prototipo": ["SEMILLA ANDE", "Validación de Ideas de Negocios (VIN)", "Programa de Apoyo Integral a Emprendimientos (PAIE)", "Apoyo a Emprendimientos Innovadores"], "ensayo-agro": ["Fondo Innovagro", "Fondo de Promoción de Tecnologías Agropecuarias (FPTA)", "Licenciamiento de cultivares INIA"], "credito-inversion": ["Programa Crédito Dirigido", "PFA", "Crédito Italiano", "SIGA", "SiGa Innovación", "Cashback para Inversiones en Adecuación Tecnológica"], "cooperativa-trabajo": ["FRECOOP", "FONDES-INACOOP", "PROCOOP", "Programa de Mejora de Gestión", "Programa de Presencia Territorial"], "asesor-pyme": ["Centros Pymes", "Facilitación Financiera", "PIADE", "Bono de Gestión Empresarial"], "capacitacion-equipo": ["Capacitación Estándar", "Incorporación de Nuevas Competencias", "Capacitación en acuerdo con trabajadores", "Avanza Mypes"], "exportacion-carga": ["Uruguay al Mundo", "Mype Exporta"], "clase-idiomas": ["Programa Nacional de Idiomas"], "comercio-digital": ["Modo Digital", "Programa de Adecuación Tecnológica"], "cooperativa-espacios-publicos": ["Trabajos en Espacios Públicos – IM/INACOOP"], "cooperativa-industrial": ["Proyectos de Inversión Cooperativos"], "economia-circular": ["Circulares", "Fondo ReValora", "Premio Uruguay Circular"], "eficiencia-energetica": ["Apoyo para Mipymes Eficientes", "Certificados de Eficiencia Energética", "Premio Nacional de Eficiencia Energética"], "inversion-startup": ["Coinversión en startups (UIH)", "Fondo Orestes Fiandra", "SprintUy - Atracción de emprendedores"], "moto-electrica": ["Subite"], "redes-empresas": ["Redes empresariales", "Redes Empresariales de Talento (RET)"], "sello-sostenible": ["Sello Gestión Sostenible UEU–LATU"]};
+/* fotos encargadas para cada programa: van primero; las anteriores quedan como alternativa para no repetir */
+Object.entries(FOTO_NUEVAS).forEach(([f, ps]) => ps.forEach(pr => { FOTO_PROG[pr] = [`f/${f}`, ...(FOTO_PROG[pr] || []).filter(x => x !== `f/${f}`)]; }));
 const FOTO_LIN = { 'LIN-4B3BA6C9': ['f/software', 'u-software'], 'LIN-856EFC36': ['f/software', 'u-software'], 'LIN-B1F71209': ['f/textil', 'f/carpinteria'] };
-const fotoDe = (l, avoid = []) => { const fp = FOTO_LIN[l.id] || FOTO_PROG[l.ins]; if (fp) { const ps = fp.map(x => `img/${x}.webp`); return ps.find(x => !avoid.includes(x)) || ps[0]; } const fs = fotoSec(l); if (fs) return fs; const c = CAT_ORD.find(k => CAT[k].nec.some(n => (l.nec || []).includes(n))) || 'innovar'; const h = [...String(l.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0); const f = FOTO[c], r = [...f.slice(h % f.length), ...f.slice(0, h % f.length)]; return `img/f/${r.find(x => !avoid.includes(`img/f/${x}.webp`)) || r[0]}.webp`; };
+const fotoDe = (l, avoid = []) => { const fp = FOTO_LIN[l.id] || FOTO_PROG[l.ins]; if (fp) { const ps = fp.map(x => `img/${x}.webp`), ok = ps.find(x => !avoid.includes(x)); if (ok || !avoid.length) return ok || ps[0]; } const fs = fotoSec(l); if (fs) return fs; const c = CAT_ORD.find(k => CAT[k].nec.some(n => (l.nec || []).includes(n))) || 'innovar'; const h = [...String(l.id)].reduce((a, ch) => a + ch.charCodeAt(0), 0); const f = FOTO[c], r = [...f.slice(h % f.length), ...f.slice(0, h % f.length)]; return `img/f/${r.find(x => !avoid.includes(`img/f/${x}.webp`)) || r[0]}.webp`; };
 /* una frase de resumen: la primera oración completa del resumen (nunca cortada a mitad de palabra) */
 const frase = l => { let m = String(l.res || '').trim().split(/(?<=[.;:])\s/)[0].replace(/[.;:]$/, ''); if (m.length > 150) { const k = m.lastIndexOf(',', 150); if (k > 60) m = m.slice(0, k); } const o = m.lastIndexOf('('); if (o > m.lastIndexOf(')')) m = m.slice(0, o).trim(); return m.replace(/[,\s]+$/, ''); };
 /* estado claro de cada apoyo: Abierto / Abre pronto / Cerrado + fechas de apertura y cierre */
@@ -275,7 +278,7 @@ function estHTML(l, c) {
 }
 /* titular: lo que otorga la herramienta, con el monto máximo cuando es un tope real por empresa o proyecto */
 const OTORGA_T = [['transferencia no reembolsable', 'Fondos no reembolsables'], ['credito o financiamiento', 'Préstamo'], ['capital o coinversion', 'Inversión de capital'], ['garantia', 'Garantía'], ['incentivo fiscal', 'Beneficio fiscal'], ['prestacion directa', 'Servicio subsidiado'], ['acceso a infraestructura', 'Acceso a laboratorios y equipos'], ['instrumento de demanda', 'Compra pública'], ['premio', 'Premio'], ['informacion, orientacion', 'Orientación']];
-const otorga = l => { const n = norm(l.mec || ''); const m = OTORGA_T.find(([k]) => n.includes(k)); return m ? m[1] : 'Apoyo'; };
+const otorga = l => { const n = norm(l.mec || ''); const m = OTORGA_T.find(([k]) => n.includes(k)); return m ? m[1] : 'Instrumento'; };
 const NO_TOPE = /no es un tope|no tope|presupuesto|m[ií]nimo|precio|descuento [uú]nico|global/i;
 const numOf = t => +String(t).replace(/[^\d]/g, '') || 0;
 function topeDe(l) {
@@ -405,6 +408,22 @@ function etCards(x, off) {
         <a class="cz-go" href="#/apoyo/${encodeURIComponent(r.id)}" aria-label="Ver la ficha de ${esc(e.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </article></li>`; }).join('')}</ul>`;
 }
+/* tarjetas completas (con foto) para el buscador: el mismo formato que «Instrumentos por etapa» y «Convocatorias» */
+function fullCards(ls) {
+  const used = [];
+  return `<ul class="etc bs-c">${ls.map((r, i) => {
+    const f = fotoDe(r, used.slice(-1)); used.push(f);
+    const para = paraQuienCz(r);
+    return `<li class="etc-li"><article class="cz-c" aria-labelledby="bs-h${i}">
+      <div class="cz-top" style="--ph:url('${f}')"><span class="cz-ph" aria-hidden="true" style="--v:${i % 3}"><i></i><b></b></span><h3 class="of-tt" id="bs-h${i}"><a href="#/apoyo/${encodeURIComponent(r.id)}">${titEmp(r)}</a></h3></div>
+      ${daHTML(r, 'lc-d of-da')}
+      ${r.res && !r.tit ? `<p class="of-res">${esc(frase(r))}</p>` : ''}
+      <p class="of-top of-st">${estHTML(r)}</p>
+      ${para ? `<dl class="cz-dl"><div><dt>Para</dt><dd>${esc(para)}</dd></div></dl>` : ''}
+      <div class="cz-ft"><div><p class="cz-n">${esc(r.ins)}</p><small class="cz-in">${esc(orgsTxt(r))}</small></div>
+        <a class="cz-go" href="#/apoyo/${encodeURIComponent(r.id)}" aria-label="Ver la ficha de ${esc(r.ins)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </article></li>`; }).join('')}</ul>`;
+}
 function vEtapas(parts, q) {
   const v = 't';
   const st = ETAPAS.filter(x => !x.t), tr = ETAPAS.find(x => x.t);
@@ -425,7 +444,7 @@ function vEtapas(parts, q) {
       <div class="wrap">${v === 'b' ? etBro(x) : etCards(x, off)}
       ${x.q ? `<p class="et-q"><span>${esc(x.q)}</span>${esc(x.q2)}</p>` : ''}
       ${(n => n && !n.t ? `<a class="et-nx" href="#/etapas?${qv}" data-go="${etId(n)}"><small>Siguiente etapa</small><span>${n.k} · ${esc(n.n)}</span><i aria-hidden="true"></i></a>` : '')(ETAPAS[ETAPAS.indexOf(x) + 1])}</div></section>`; off += x.it.length; return h; }).join('');
-  return { title: 'Apoyos por etapa', crumbs: [['#/etapas', 'Apoyos por etapa']], html: `
+  return { title: 'Instrumentos por etapa', crumbs: [['#/etapas', 'Instrumentos por etapa']], html: `
     <section class="et-hero" aria-labelledby="et-h1"><div class="wrap">
       <div class="et-ht"><p class="et-ed"><span>Un ecosistema de apoyos</span> Edición 2026</p>
         <h1 id="et-h1">Conectar capacidades. <b>Transformar empresas.</b></h1>
@@ -533,7 +552,7 @@ function vInstr(parts) {
     <div class="wrap it-w">
       <div class="it-tw"><table class="it-t">
         <caption class="vh">Líneas de ${esc(insName(iid))}, con su estado y qué podés hacer</caption>
-        <thead><tr><th scope="col">Línea de apoyo</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+        <thead><tr><th scope="col">Línea de instrumento</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
         <tbody>${rows.map(({ l, e }) => `<tr class="it-${e.k}" data-l="${esc(l.id)}">
           <th scope="row"><a href="#it-${esc(l.id)}">${titEmp(l)}</a><small>${esc(l.lin)}</small></th>
           <td><span class="lc-e"><i aria-hidden="true"></i>${esc(e.t)}</span>${e.k === 'abierto' && l.nota ? `<small>${esc(notaTxt(l.nota))}</small>` : e.n ? `<small>${esc(e.n)}</small>` : ''}</td>
@@ -551,7 +570,7 @@ function vInstr(parts) {
     </div>` };
 }
 
-/* ---------- Servicios públicos: complemento de los instrumentos ---------- */
+/* ---------- Servicios de apoyo: complemento de los instrumentos ---------- */
 /* No son convocatorias: se piden cuando hacen falta. Se muestran con ilustración (los instrumentos usan foto). */
 let SV = [], SVB = {}, SVMETA = {};
 const SV_CAT_ORD = ['Digital y formalización', 'Calidad y certificación', 'Compras públicas', 'Comercio exterior', 'Información e inteligencia comercial', 'Promoción y marca', 'Formación', 'Asesoramiento', 'Empleo y talento', 'Inversión e incentivos fiscales', 'Localización e infraestructura', 'Propiedad intelectual', 'Registros sectoriales'];
@@ -562,6 +581,25 @@ const svPide = s => { if (!s.req.length) return 'Sin requisitos: acceso libre'; 
 const svDisp = s => s.disp || 'Disponible todo el año';
 const svUrl = s => safeUrl(s.url) || safeUrl(s.fuentes?.[0]?.url);
 const extIc = '<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+/* grandes líneas de servicios: agrupan las categorías por para qué le sirven a la empresa */
+const SV_GR = [
+  ['formalizar', 'Formalizar tu empresa', 'Crear y registrar tu empresa, certificar que sos pyme y hacer los trámites en línea.'],
+  ['vender', 'Vender más y venderle al Estado', 'Registrarte como proveedor del Estado, tener ventajas en compras públicas y respaldar tus eventos.'],
+  ['exportar', 'Exportar', 'Trámites de comercio exterior, información de mercados, formación y promoción en el exterior.'],
+  ['invertir', 'Invertir, instalarte y proteger lo que creás', 'Beneficios fiscales para invertir, parques industriales y zonas francas, marcas, patentes y derechos de autor.'],
+  ['equipo', 'Tu equipo y tu gestión', 'Contratar personal, ordenar las finanzas, tener un asesor cerca e información para producir.']
+];
+const SV_GR_T = Object.fromEntries(SV_GR.map(([k, t]) => [k, t]));
+const svGr = s => {
+  const c = s.cat, o = s.org.sigla;
+  if (o === 'UXXI' || c === 'Comercio exterior') return 'exportar';
+  if (['Digital y formalización', 'Calidad y certificación', 'Registros sectoriales'].includes(c) || o === 'INACOOP') return 'formalizar';
+  if (c === 'Compras públicas' || c === 'Promoción y marca' || (c === 'Asesoramiento' && o === 'MEF')) return 'vender';
+  if (['Inversión e incentivos fiscales', 'Localización e infraestructura', 'Propiedad intelectual'].includes(c)) return 'invertir';
+  return 'equipo';
+};
+const svGrupos = ss => `<div class="svg-l">${SV_GR.map(([k, t, d]) => { const g = ss.filter(s => svGr(s) === k); return g.length ? `<section class="svg-s" aria-labelledby="svg-${k}">
+    <header class="svg-h"><h2 id="svg-${k}">${esc(t)} <span>${plur(g.length, 'servicio', 'servicios')}</span></h2><p>${esc(d)}</p></header>${svCards(g)}</section>` : ''; }).join('')}</div>`;
 function svCard(s) {
   const u = svUrl(s);
   return `<li class="lc sc" data-s="${esc(s.id)}">
@@ -597,8 +635,8 @@ function svBlock(ss, o = {}) {
   if (!ss.length) return '';
   const n = o.n || 6, more = ss.length > n;
   return `<section class="svb" aria-labelledby="svb-h">
-    <div class="svb-h"><div><p class="sc-k">Complemento</p><h2 id="svb-h">${esc(o.h || 'Servicios públicos que te pueden servir')}</h2>
-      <p>${esc(o.d || 'No son convocatorias: los pedís cuando los necesitás, en general sin costo. Ayudan a preparar tu empresa y a aprovechar mejor los apoyos.')}</p></div>
+    <div class="svb-h"><div><p class="sc-k">Complemento</p><h2 id="svb-h">${esc(o.h || 'Servicios de apoyo que te pueden servir')}</h2>
+      <p>${esc(o.d || 'No son convocatorias: los pedís cuando los necesitás, en general sin costo. Ayudan a preparar tu empresa y a aprovechar mejor los instrumentos.')}</p></div>
       <span class="n">${plur(ss.length, 'servicio', 'servicios')}</span></div>
     ${svCards(ss.slice(0, n))}
     ${more ? (o.href ? `<a class="btn sec2 more" href="${esc(o.href)}">Ver los ${ss.length} servicios</a>` : `<button class="btn sec2 more" type="button" data-svmore>Ver ${ss.length - n} más</button>`) : ''}
@@ -611,26 +649,29 @@ function svBlockInit(app, ss, o = {}) {
 function vServicios(parts, q) {
   const a = readAnswers(q), per = !!(a.o.length || a.t || a.coop || a.art || a.s);
   const base = per ? svFor(a) : SV;
-  const st = { cat: q.get('cat') || '', txt: q.get('q') || '' };
-  const cats = SV_CAT_ORD.filter(c => base.some(s => s.cat === c));
+  const st = { cat: q.get('cat') || '', g: q.get('g') || '', txt: q.get('q') || '' };
+  if (st.cat && !st.g) { const x = base.find(s => s.cat === st.cat); if (x) st.g = svGr(x); st.cat = ''; }
+  const grs = SV_GR.filter(([k]) => base.some(s => svGr(s) === k));
   const draw = () => {
     const toks = searchToks(st.txt);
-    let r = base.filter(s => !st.cat || s.cat === st.cat);
+    let r = base.filter(s => !st.g || svGr(s) === st.g);
     if (toks.length) r = r.map(s => ({ s, sc: svScore(s, { toks, needs: [] }) })).filter(x => x.sc > 0).sort((x, y) => y.sc - x.sc).map(x => x.s);
-    return r.length ? `<p class="muted small">${plur(r.length, 'servicio', 'servicios')}${st.cat ? ' en «' + esc(SV_CAT_T[st.cat]) + '»' : ''}.</p>${svCards(r)}` : '<p class="empty">No hay servicios con ese filtro. Probá con otra palabra o elegí otra categoría.</p>';
+    if (!r.length) return '<p class="empty">No hay servicios con ese filtro. Probá con otra palabra o elegí otra línea.</p>';
+    const head = `<p class="muted small">${plur(r.length, 'servicio', 'servicios')}${st.g ? ' en «' + esc(SV_GR_T[st.g]) + '»' : ''}${toks.length ? ', primero los que mejor coinciden' : ''}.</p>`;
+    return head + (toks.length ? svCards(r) : svGrupos(r));
   };
-  return { title: 'Servicios públicos', crumbs: [['#/servicios', 'Servicios públicos']], html: `
+  return { title: 'Servicios de apoyo', crumbs: [['#/servicios', 'Servicios de apoyo']], html: `
     ${phead(`<div class="sv-ph"><div>
-      <p class="kick">Servicios públicos · complemento de los apoyos</p>
+      <p class="kick">Servicios de apoyo · complemento de los instrumentos</p>
       <h1><span class="g">Servicios</span> para tu empresa</h1>
       <p class="lede">Trámites, registros, certificados, información de mercados y asesoramiento que el Estado ofrece todo el año. No hay que competir en un llamado: los pedís cuando los necesitás.</p>
-      ${per ? `<p class="small" style="margin-top:12px"><b>Filtrado según tus respuestas del diagnóstico.</b> <a href="#/servicios">Ver todos los servicios públicos</a></p>` : ''}
+      ${per ? `<p class="small" style="margin-top:12px"><b>Filtrado según tus respuestas del diagnóstico.</b> <a href="#/servicios">Ver todos los servicios de apoyo</a></p>` : ''}
       </div><img class="sv-ph-i" src="img/m/SRV-009.svg" alt="" width="400" height="170"></div>`)}
     <div class="wrap sv-w">
       <form class="sv-f" id="sv-f" role="search" aria-label="Filtrar servicios">
         <label class="fl" for="sv-q">Buscar entre los servicios</label>
         <input id="sv-q" type="search" value="${esc(st.txt)}" placeholder="Ej.: marca, origen, contratar, aduana" autocomplete="off">
-        <fieldset><legend class="fl">Para qué</legend><div class="chips"><button type="button" class="chip" data-cat="" aria-pressed="${!st.cat}">Todos</button>${cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${st.cat === c}">${esc(SV_CAT_T[c])}</button>`).join('')}</div></fieldset>
+        <fieldset><legend class="fl">Para qué</legend><div class="chips"><button type="button" class="chip" data-g="" aria-pressed="${!st.g}">Todos</button>${grs.map(([k, t]) => `<button type="button" class="chip" data-g="${k}" aria-pressed="${st.g === k}">${esc(t)}</button>`).join('')}</div></fieldset>
       </form>
       <div id="sv-res" aria-live="polite">${draw()}</div>
       <p class="note">Datos tomados de las fichas oficiales de cada organismo, consultadas el ${esc(fdl(SVMETA.consultado || DATA.meta.corte))}. Antes de hacer un trámite, confirmá requisitos y costos en el sitio oficial.</p>
@@ -639,7 +680,7 @@ function vServicios(parts, q) {
     const redraw = () => { $('#sv-res', app).innerHTML = draw(); };
     $('#sv-f', app).addEventListener('submit', e => e.preventDefault());
     $('#sv-q', app).addEventListener('input', e => { st.txt = e.target.value; redraw(); });
-    $$('[data-cat]', app).forEach(b => b.addEventListener('click', () => { st.cat = b.dataset.cat; $$('[data-cat]', app).forEach(x => x.setAttribute('aria-pressed', x.dataset.cat === st.cat)); redraw(); }));
+    $$('[data-g]', app).forEach(b => b.addEventListener('click', () => { st.g = b.dataset.g; $$('[data-g]', app).forEach(x => x.setAttribute('aria-pressed', x.dataset.g === st.g)); redraw(); }));
   } };
 }
 
@@ -649,9 +690,9 @@ function vServicio(parts) {
   const u = svUrl(s), na = t => `<span class="na">${esc(t)}</span>`;
   const rel = L.filter(l => l.est !== 'cerrado' && (!l.sector || (s.sec || []).some(x => l.sector.includes(x))) && l.nec.some(n => s.nec.includes(n)) && (!s.perf || (l.perf || []).some(p => s.perf.includes(p)))).sort((x, y) => (EST_ORD[x.est] ?? 3) - (EST_ORD[y.est] ?? 3)).slice(0, 3);
   const lin = s.lin && BY[s.lin];
-  return { title: s.tit, crumbs: [['#/servicios', 'Servicios públicos'], ['#/servicio/' + s.id, s.n]], html: `
+  return { title: s.tit, crumbs: [['#/servicios', 'Servicios de apoyo'], ['#/servicio/' + s.id, s.n]], html: `
     ${phead(`<div class="sv-ph"><div>
-      <p class="kick">Servicio público · ${esc(s.org.nombre)}</p>
+      <p class="kick">Servicio de apoyo · ${esc(s.org.nombre)}</p>
       <h1><span class="g">${esc(s.tit)}</span></h1>
       <p class="of-sub fi-sub">${esc(s.n)}</p>
       <p class="lede serif">${esc(s.da)}</p>
@@ -688,8 +729,8 @@ function vServicio(parts) {
           ${u ? `<a class="btn warm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ir al sitio oficial<span class="vh"> (se abre en otra pestaña)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>` : ''}
           <p>El trámite se hace en el sitio de ${esc(s.org.nombre)}. Este portal no recibe solicitudes.</p>
         </div>
-        ${lin ? `<div class="box"><h2 style="font-size:18px">También figura como apoyo</h2><p class="small"><a href="#/apoyo/${encodeURIComponent(lin.id)}">${titEmp(lin)}</a></p></div>` : ''}
-        ${rel.length ? `<div class="box"><h2 style="font-size:18px">Apoyos para el mismo objetivo</h2><ul class="docs">${rel.map(r => `<li><a href="#/apoyo/${encodeURIComponent(r.id)}">${titEmp(r)}</a> <span class="muted small">· ${esc(EST[r.est])} · ${esc(r.inst)}</span></li>`).join('')}</ul></div>` : ''}
+        ${lin ? `<div class="box"><h2 style="font-size:18px">También figura como instrumento</h2><p class="small"><a href="#/apoyo/${encodeURIComponent(lin.id)}">${titEmp(lin)}</a></p></div>` : ''}
+        ${rel.length ? `<div class="box"><h2 style="font-size:18px">Instrumentos para el mismo objetivo</h2><ul class="docs">${rel.map(r => `<li><a href="#/apoyo/${encodeURIComponent(r.id)}">${titEmp(r)}</a> <span class="muted small">· ${esc(EST[r.est])} · ${esc(r.inst)}</span></li>`).join('')}</ul></div>` : ''}
       </aside>
     </div>` };
 }
@@ -732,9 +773,10 @@ function mgInline(img) {
     const w = document.createElement('span'); w.className = img.className + ' mg-w'; w.innerHTML = t; w.setAttribute('aria-hidden', 'true');
     img.replaceWith(w);
     const play = () => { w.classList.remove('play'); void w.offsetWidth; w.classList.add('play'); };
-    play();
+    // quieto al entrar; se anima solo al pasar el cursor (o al llegar con el teclado)
     const host = w.closest('a, .lc') || w;
     host.addEventListener('mouseenter', play);
+    host.addEventListener('focusin', play);
   }).catch(() => {});
 }
 function mgScan(root) {
@@ -822,8 +864,8 @@ const sig = id => INST[id]?.sigla || id;
 const byCat = c => L.filter(l => l.nec.some(n => CAT[c].nec.includes(n)));
 const instsOf = ls => [...new Set(ls.map(l => l.inst))].map(i => [i, ls.filter(l => l.inst === i).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-/* lector de necesidades: filtro rápido. Cada necesidad es una fila con una marca por apoyo.
-   Al elegir una, el cabezal amarillo recorre su fila, el número cuenta y al lado aparecen sus apoyos. */
+/* lector de necesidades: filtro rápido. Cada necesidad es una fila con una marca por instrumento.
+   Al elegir una, el cabezal amarillo recorre su fila, el número cuenta y al lado aparecen sus instrumentos. */
 const INC_T = { 'Fondos no reembolsables': 'fondos', 'Préstamo': 'préstamos', 'Inversión de capital': 'inversión', 'Garantía': 'garantías', 'Beneficio fiscal': 'beneficios fiscales', 'Servicio subsidiado': 'asesoría y servicios', 'Acceso a laboratorios y equipos': 'laboratorios', 'Compra pública': 'compras del Estado', 'Premio': 'premios', 'Orientación': 'orientación' };
 const incluye = c => { const n = {}; byCat(c).forEach(l => { const k = INC_T[otorga(l)]; if (k) n[k] = (n[k] || 0) + 1; }); const t = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); return t.length > 1 ? t.slice(0, -1).join(', ') + ' y ' + t[t.length - 1] : (t[0] || ''); };
 const EST_ORD = { disponible: 0, proximo: 1, cerrado: 2 };
@@ -833,10 +875,10 @@ function ruedaHTML() {
     const ls = byCat(c), hoy = ls.filter(l => l.est === 'disponible').length;
     const ticks = [...ls].sort((a, b) => (EST_ORD[a.est] ?? 3) - (EST_ORD[b.est] ?? 3)).map((l, k) => `<i class="t-${esc(l.est)}" style="--k:${k}"></i>`).join('');
     return `<li role="none" style="--r:${i}"><button type="button" class="lx-o" data-c="${c}" aria-pressed="false" aria-controls="lx-res" tabindex="${i ? -1 : 0}">
-      <span class="lx-ic">${icon(CAT_ICON[c])}</span><span class="lx-c" aria-hidden="true"><b>${ls.length}</b>apoyos</span>
+      <span class="lx-ic">${icon(CAT_ICON[c])}</span><span class="lx-c" aria-hidden="true"><b>${ls.length}</b>instrumentos</span>
       <span class="lx-t">${esc(CAT[c].n)}</span><span class="lx-d">${esc(CAT[c].d)}${incluye(c) ? `<em>Incluye ${esc(incluye(c))}.</em>` : ''}</span>
       <span class="lx-s" aria-hidden="true">${ticks}</span>
-      <span class="vh">: ${plur(ls.length, 'apoyo', 'apoyos')}, ${hoy} para pedir hoy</span></button></li>`;
+      <span class="vh">: ${plur(ls.length, 'instrumento', 'instrumentos')}, ${hoy} para pedir hoy</span></button></li>`;
   }).join('');
   return `
     <section class="sec rw-sec" aria-labelledby="h-eco" id="rueda">
@@ -852,7 +894,7 @@ function ruedaHTML() {
             </div>
             <div class="lx-res" id="lx-res" tabindex="-1" aria-live="off"></div>
           </div>
-          <p class="vh" id="rw-keys">Flechas para moverte entre necesidades, Enter para ver sus apoyos.</p>
+          <p class="vh" id="rw-keys">Flechas para moverte entre necesidades, Enter para ver sus instrumentos.</p>
           <p class="vh" role="status" id="rw-status"></p>
         </div>
       </div>
@@ -894,7 +936,7 @@ function ruedaInit(app, q) {
   const sortHoy = ls => [...ls].sort((a, b) => { const ta = timing(a), tb = timing(b); return (ta.k === 'cierra' ? 0 : 1) - (tb.k === 'cierra' ? 0 : 1) || (ta.d || 0) - (tb.d || 0) || a.ins.localeCompare(b.ins, 'es'); });
   const sortPr = ls => [...ls].sort((a, b) => (timing(a).d || 9e15) - (timing(b).d || 9e15) || a.ins.localeCompare(b.ins, 'es'));
   const intro = () => {
-    res.innerHTML = `<div class="lx-intro"><p class="lx-pk">Para empezar</p><h3>Elegí una necesidad</h3><p>${mob() ? 'Abajo' : 'Al lado'} vas a ver qué podés pedir hoy y qué abre pronto: qué ofrece cada apoyo, cómo se llama y qué institución lo da.</p></div>`;
+    res.innerHTML = `<div class="lx-intro"><p class="lx-pk">Para empezar</p><h3>Elegí una necesidad</h3><p>${mob() ? 'Abajo' : 'Al lado'} vas a ver qué podés pedir hoy y qué abre pronto: qué ofrece cada instrumento, cómo se llama y qué institución lo da.</p></div>`;
   };
   const render = (count, dur) => {
     const c = S.c, ls = byCat(c), hoy = sortHoy(ls.filter(l => l.est === 'disponible')), pr = sortPr(ls.filter(l => l.est === 'proximo')), ce = ls.filter(l => l.est === 'cerrado');
@@ -902,7 +944,7 @@ function ruedaInit(app, q) {
     const list = { hoy, pronto: pr, todos: [...hoy, ...pr, ...ce] }[S.f], shown = S.all ? list : list.slice(0, LX_LIM);
     res.innerHTML = `
       <button type="button" class="lx-back">← Cambiar de necesidad</button>
-      <div class="lx-rh"><b class="lx-num">${ls.length}</b><div><p class="lx-u">${ls.length === 1 ? 'apoyo' : 'apoyos'} para</p><h3 id="lx-h" tabindex="-1">${esc(CAT[c].h)}</h3></div></div>
+      <div class="lx-rh"><b class="lx-num">${ls.length}</b><div><p class="lx-u">${ls.length === 1 ? 'instrumento' : 'instrumentos'} para</p><h3 id="lx-h" tabindex="-1">${esc(CAT[c].h)}</h3></div></div>
       <div class="lx-seg" role="group" aria-label="Mostrar">${[['hoy', 'Para pedir hoy', 'Hoy', hoy.length], ['pronto', 'Abre pronto', 'Pronto', pr.length], ['todos', 'Todos', 'Todos', ls.length]].map(([k, t, ts, n]) => `<button type="button" data-f="${k}" aria-pressed="${S.f === k}"${n ? '' : ' disabled'}><span class="sl-l">${t}</span><span class="sl-s" aria-hidden="true">${ts}</span> <span>${n}</span></button>`).join('')}</div>
       <ul class="ofs">${shown.map((l, k) => ofItem(l, k)).join('')}</ul>
       ${list.length > shown.length ? `<button type="button" class="btn sec2 sm lx-all">Ver los ${list.length}</button>` : ''}
@@ -913,7 +955,7 @@ function ruedaInit(app, q) {
     const all = $('.lx-all', res);
     if (all) all.addEventListener('click', () => { S.all = true; render(); const a = $$('.of-a', res)[LX_LIM]; if (a) a.focus(); });
   };
-  /* los apoyos llegan en cascada justo cuando el cabezal termina de leer */
+  /* los instrumentos llegan en cascada justo cuando el cabezal termina de leer */
   const enter = delay => { if (RM.matches) return; res.style.setProperty('--d0', delay + 'ms'); res.classList.remove('enter'); void res.offsetWidth; res.classList.add('enter'); };
   const url = () => { const h = '#/' + (S.c ? '?obj=' + S.c : ''); if (location.hash !== h) history.replaceState(null, '', h); };
   function select(c, opt = {}) {
@@ -927,7 +969,7 @@ function ruedaInit(app, q) {
     render(!opt.still, dur); if (!opt.still) enter(MOVE + dur * .6);
     requestAnimationFrame(() => wire(opt.still || RM.matches ? 0 : MOVE + dur));
     const hoy = byCat(c).filter(l => l.est === 'disponible').length;
-    st(`${CAT[c].h}: ${plur(n, 'apoyo', 'apoyos')}, ${hoy} para pedir hoy. La lista está abajo.`);
+    st(`${CAT[c].h}: ${plur(n, 'instrumento', 'instrumentos')}, ${hoy} para pedir hoy. La lista está abajo.`);
     url();
     if (!opt.still && res.getBoundingClientRect().top > innerHeight - 160) setTimeout(() => { const y = res.getBoundingClientRect().top + scrollY - 76; window.scrollTo({ top: Math.max(y, 0), behavior: RM.matches ? 'auto' : 'smooth' }); }, RM.matches ? 0 : MOVE + dur + 120);
   }
@@ -968,7 +1010,7 @@ function ruedaInit(app, q) {
 const CZ_DIAS = 90;
 const PERF_W = { emprendimiento: 'emprendimientos', micro: 'micro', pequena: 'pequeñas', mediana: 'medianas', grande: 'grandes', cooperativa: 'cooperativas', artesano: 'artesanos' };
 const OFR_T = [['transferencia no reembolsable', 'Plata que no se devuelve'], ['credito o financiamiento', 'Préstamo'], ['capital o coinversion', 'Inversión en tu empresa'], ['garantia', 'Garantía para que el banco te preste'], ['incentivo fiscal', 'Descuento de impuestos'], ['prestacion directa', 'Servicio subsidiado'], ['acceso a infraestructura', 'Usar laboratorios o equipos'], ['instrumento de demanda', 'Vender al Estado'], ['premio', 'Premio'], ['informacion, orientacion', 'Orientación']];
-const ofrece = l => { const n = norm(l.mec || ''); const m = OFR_T.find(([k]) => n.includes(k)); return m ? m[1] : (l.mec || 'Apoyo'); };
+const ofrece = l => { const n = norm(l.mec || ''); const m = OFR_T.find(([k]) => n.includes(k)); return m ? m[1] : (l.mec || 'Instrumento'); };
 const yList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
 function paraQuienCz(l) {
   const p = Object.keys(PERF_W).filter(k => (l.perf || []).includes(k));
@@ -1069,7 +1111,7 @@ function cabezalInit(app) {
 }
 
 /* segundo nivel de cada necesidad: la pregunta y sus opciones salen de los datos de cada instrumento
-   (qué apoyo da, para qué sirve y su resumen). Un instrumento puede estar en más de una opción. */
+   (qué instrumento da, para qué sirve y su resumen). Un instrumento puede estar en más de una opción. */
 const SUB_Q = { arrancar: '¿Qué necesitás para arrancar?', financiar: '¿Qué querés financiar?', innovar: '¿Qué querés hacer para innovar?', tecnologia: '¿Ya sabés qué tecnología necesitás?', gestion: '¿En qué querés avanzar?', equipo: '¿Qué buscás para tu equipo?', vender: '¿Cómo querés llegar a más clientes?', exportar: '¿Qué necesitás para exportar?' };
 const SUB = {
   arrancar: [['mentoria', 'Que me acompañen: incubadora o mentoría', /mentoria|incubac|aceleracion|acompanamiento/], ['asesoria', 'Asesoría técnica para validar la idea', /asistencia tecnica|consultor|diagnostic|asesoramiento|formulacion/], ['fondos', 'Fondos para dar los primeros pasos', /anr para|voucher|subsidio|reembolso/]],
@@ -1097,13 +1139,13 @@ const PLUS_SVG = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="5" y="0" 
 const EST_VH = { disponible: 'Abierto', proximo: 'Abre pronto', cerrado: 'Cerrado' };
 /* diagnóstico básico unido al índice: 1) qué querés lograr 2) la pregunta propia de esa necesidad
    3) cómo te presentás 4) rubro. Los conteos de cada opción ya tienen en cuenta las respuestas anteriores;
-   una opción que daría cero queda desactivada. El rubro suma sus apoyos propios a los generales. */
+   una opción que daría cero queda desactivada. El rubro suma sus instrumentos propios a los generales. */
 const DG_EMP = ['micro', 'pequena', 'mediana', 'grande'];
 const esArt = l => (l.perf || []).includes('artesano');
 const DG_TIPO = [
   ['emprendimiento', 'Un emprendimiento', 'Tenés una idea o recién arrancás.', l => l.perf.includes('emprendimiento')],
   ['empresa', 'Una empresa', 'Ya vendés, de cualquier tamaño.', l => l.perf.some(p => DG_EMP.includes(p))],
-  ['cooperativa', 'Una cooperativa', 'Accedés a los apoyos para empresas y a algunos propios.', l => l.perf.includes('cooperativa') || l.perf.some(p => DG_EMP.includes(p))]
+  ['cooperativa', 'Una cooperativa', 'Accedés a los instrumentos para empresas y a algunos propios.', l => l.perf.includes('cooperativa') || l.perf.some(p => DG_EMP.includes(p))]
 ];
 const DG_TIPO_C = { emprendimiento: 'Emprendimiento', empresa: 'Empresa', cooperativa: 'Cooperativa' };
 const DG_RUBRO = [
@@ -1134,13 +1176,13 @@ const dgStep = S => !S.c ? 1 : S.s == null ? 2 : S.t == null ? 3 : S.r == null ?
 /* ---------- ¿Qué necesita tu empresa?: asistente de un paso por vez ----------
    Una tarjeta. Escritorio: a la izquierda el paso, la pregunta y «Tus respuestas» (cada una con «Cambiar»);
    a la derecha las opciones. Al elegir, las otras opciones se apagan, la tarjeta ajusta su alto y entra la
-   pregunta siguiente. El paso 4 y el resultado ocupan todo el ancho y muestran tarjetas de apoyos.
+   pregunta siguiente. El paso 4 y el resultado ocupan todo el ancho y muestran tarjetas de instrumentos.
    Con «reducir movimiento» solo hay un fundido. */
 function idxHTML() {
   return `
     <section class="sec ix-sec" aria-labelledby="h-eco" id="rueda">
       <div class="wrap">
-        <div class="ix-h" data-reveal><h2 id="h-eco"><span class="g">¿Qué necesita</span> tu empresa?</h2><p class="lede serif">Empezá por lo que querés lograr. Con cuatro preguntas cortas te mostramos qué apoyos te sirven y quién los ofrece.</p></div>
+        <div class="ix-h" data-reveal><h2 id="h-eco"><span class="g">¿Qué necesita</span> tu empresa?</h2><p class="lede serif">Empezá por lo que querés lograr. Con cuatro preguntas cortas te mostramos qué instrumentos te sirven y quién los ofrece.</p></div>
         <div class="ix" id="ix">
           <ol class="ix-bar" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
           <div class="ix-pan" id="ix-pan"></div>
@@ -1164,10 +1206,10 @@ function idxInit(app, q) {
   const crd = (l, own) => `<li class="ix-c"><a href="#/apoyo/${encodeURIComponent(l.id)}">${own ? '<span class="ix-tag">Para tu sector</span>' : ''}<span class="ix-ct">${titEmp(l)}</span>${l.tit ? `<span class="ix-cs">${titular(l)}</span>` : ''}<span class="ix-cf">${fechas(l)}</span><span class="ix-cn">${nameOf(l)} · ${esc(sig(l.inst))}</span><span class="cz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>`;
   const subLab = () => S.s === '*' ? 'Todas las opciones' : dgSubs(S.c).find(o => o.id === S.s)?.t;
   const ARR = '<svg class="ix-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  // una opción: fila con contenedor; la cantidad de apoyos a la derecha; sin apoyos, al final y apagada
+  // una opción: fila con contenedor; la cantidad de instrumentos a la derecha; sin instrumentos, al final y apagada
   const opt = (k, v, t, n, help, nTxt, sel) => `<li${n ? '' : ' class="off"'}><button type="button" class="ix-qo${sel ? ' sel' : ''}" data-k="${k}" data-v="${v}"${n ? '' : ' disabled aria-disabled="true"'}${sel ? ' aria-pressed="true"' : ''}>
     <span class="ix-p">${PLUS_SVG}</span><span class="ix-ql"><span class="ix-lt">${esc(t)}</span>${help ? `<small>${esc(help)}</small>` : ''}</span>
-    <span class="ix-n">${n ? (nTxt || plur(n, 'apoyo', 'apoyos')) : 'Sin apoyos por ahora'}</span>${ARR}</button></li>`;
+    <span class="ix-n">${n ? (nTxt || plur(n, 'instrumento', 'instrumentos')) : 'Sin instrumentos por ahora'}</span>${ARR}</button></li>`;
   const optList = (items, cls = '') => {
     const on = items.filter(x => x[3]), off = items.filter(x => !x[3]);
     return `<ul class="ix-qs ${cls}">${[...on, ...off].map(x => opt(...x)).join('')}</ul>`;
@@ -1189,7 +1231,7 @@ function idxInit(app, q) {
   };
   const prev = k => k === 5 && S.skipR ? 3 : k === 3 && dgSubs(S.c).length < 2 ? 1 : k - 1;
   const side = (k, qt, help, n) => `<div class="ix-side">
-      <p class="ix-pn">${k > 4 ? 'Listo' : `Paso ${k} de 4`}${n != null ? `<span> · ${plur(n, 'apoyo posible', 'apoyos posibles')}</span>` : ''}</p>
+      <p class="ix-pn">${k > 4 ? 'Listo' : `Paso ${k} de 4`}${n != null ? `<span> · ${plur(n, 'instrumento posible', 'instrumentos posibles')}</span>` : ''}</p>
       <h3 class="ix-q" id="ix-q" tabindex="-1">${qt}</h3>${help ? `<p class="ix-qh">${help}</p>` : ''}
       ${k === 1 ? '<p class="ix-go">Empezá eligiendo una opción <span aria-hidden="true">→</span></p>' : ansHTML(false)}
       ${k > 1 ? '<button type="button" class="ix-back"><span aria-hidden="true">←</span> Volver</button>' : ''}
@@ -1199,7 +1241,7 @@ function idxInit(app, q) {
     root.dataset.k = k;
     $$('.ix-bar li', root).forEach((li, i) => { li.className = i + 1 < k ? 'd' : i + 1 === k ? 'c' : ''; });
     if (k === 1) {
-      return side(1, '¿Qué querés lograr?', 'Respondé 4 preguntas y te mostramos los apoyos para tu empresa.') +
+      return side(1, '¿Qué querés lograr?', 'Respondé 4 preguntas y te mostramos los instrumentos para tu empresa.') +
         `<div class="ix-stage">${optList(CAT_ORD.map(x => ['c', x, CAT[x].n, byCat(x).length]), 'c2')}</div>`;
     }
     if (k === 2) {
@@ -1209,7 +1251,7 @@ function idxInit(app, q) {
         <button type="button" class="ix-all" data-k="s" data-v="*">No sé todavía, mostrame todo <span aria-hidden="true">→</span></button></div>`;
     }
     if (k === 3) {
-      return side(3, '¿Cómo te presentás?', 'Algunos apoyos son solo para emprendimientos o cooperativas.', dgBase(S).length) +
+      return side(3, '¿Cómo te presentás?', 'Algunos instrumentos son solo para emprendimientos o cooperativas.', dgBase(S).length) +
         `<div class="ix-stage">${optList(DG_TIPO.map(([v, t, help]) => ['t', v, t, dgTipo(S, v).length, help, '', S.t === v]), 'c3')}</div>`;
     }
     // paso 4 y resultado: a todo el ancho, con tarjetas
@@ -1218,17 +1260,17 @@ function idxInit(app, q) {
       const g = dgGen(S).length;
       const rs = DG_RUBRO.slice(1).map(([v, t]) => [v, t, dgOwn(S, v).length]).filter(x => x[2]);
       const pre = sortL(dgTipo(S, S.t)), preV = S.all ? pre : pre.slice(0, IX_LIM);
-      h += `<div class="ix-sec4"><h3 class="ix-q" id="ix-q" tabindex="-1">¿Tu actividad es de alguno de estos sectores?</h3><p class="ix-qh">Algunos sectores suman apoyos propios. Si no, estos ya te sirven.</p>
+      h += `<div class="ix-sec4"><h3 class="ix-q" id="ix-q" tabindex="-1">¿Tu actividad es de alguno de estos sectores?</h3><p class="ix-qh">Algunos sectores suman instrumentos propios. Si no, estos ya te sirven.</p>
         <ul class="ix-sl">${rs.map(([v, t, n]) => `<li><button type="button" class="ix-qo ix-sx" data-k="r" data-v="${v}">${esc(t)} <span>+${n}</span></button></li>`).join('')}<li><button type="button" class="ix-qo ix-sx" data-k="r" data-v="gen">No, es de otro sector <span>${g}</span></button></li></ul></div>
-        <div class="ix-res"><p class="ix-sh">${plur(pre.length, 'apoyo te sirve', 'apoyos te sirven')} <span>con lo que respondiste</span></p><ul class="ix-cards">${preV.map(l => crd(l, false)).join('')}</ul>${pre.length > preV.length ? `<button type="button" class="ix-more">Ver ${plur(pre.length - preV.length, 'apoyo más', 'apoyos más')}</button>` : ''}</div>`;
+        <div class="ix-res"><p class="ix-sh">${plur(pre.length, 'instrumento te sirve', 'instrumentos te sirven')} <span>con lo que respondiste</span></p><ul class="ix-cards">${preV.map(l => crd(l, false)).join('')}</ul>${pre.length > preV.length ? `<button type="button" class="ix-more">Ver ${plur(pre.length - preV.length, 'instrumento más', 'instrumentos más')}</button>` : ''}</div>`;
       return h;
     }
     const R = dgRes(S), hoy = sortL(R.all.filter(l => l.est === 'disponible'));
     const rest = sortL(R.all.filter(l => !hoy.includes(l))), shown = S.all ? rest : rest.slice(0, IX_LIM);
-    h += `<div class="ix-res"><h3 class="ix-q ix-rh" id="ix-q" tabindex="-1">${R.all.length ? `Encontramos <b>${plur(R.all.length, 'apoyo', 'apoyos')}</b> para tu empresa` : 'No encontramos apoyos para esta combinación'}${R.own.length ? `<small> · ${R.own.length} ${R.own.length === 1 ? 'es' : 'son'} para tu sector</small>` : ''}</h3>
+    h += `<div class="ix-res"><h3 class="ix-q ix-rh" id="ix-q" tabindex="-1">${R.all.length ? `Encontramos <b>${plur(R.all.length, 'instrumento', 'instrumentos')}</b> para tu empresa` : 'No encontramos instrumentos para esta combinación'}${R.own.length ? `<small> · ${R.own.length} ${R.own.length === 1 ? 'es' : 'son'} para tu sector</small>` : ''}</h3>
       ${hoy.length ? `<p class="ix-sh">Para pedir hoy <span>${hoy.length}</span></p><ul class="ix-cards">${hoy.map(l => crd(l, R.own.includes(l))).join('')}</ul>` : ''}
       ${rest.length ? `<p class="ix-sh">Abren pronto o están cerrados por ahora <span>${rest.length}</span></p><ul class="ix-cards">${shown.map(l => crd(l, R.own.includes(l))).join('')}</ul>` : ''}
-      ${rest.length > shown.length ? `<button type="button" class="ix-more">Ver ${plur(rest.length - shown.length, 'apoyo más', 'apoyos más')}</button>` : ''}
+      ${rest.length > shown.length ? `<button type="button" class="ix-more">Ver ${plur(rest.length - shown.length, 'instrumento más', 'instrumentos más')}</button>` : ''}
       <p class="ix-end"><button type="button" class="ix-cp">Copiar enlace a este resultado</button><button type="button" class="ix-gw ix-reset" data-k="1">Empezar de nuevo</button></p></div>`;
     return h;
   }
@@ -1281,7 +1323,7 @@ function idxInit(app, q) {
     S.all = false; S.skipR = false;
     if (S.t != null && S.r == null && DG_RUBRO.slice(1).every(([r]) => !dgOwn(S, r).length)) { S.r = 'gen'; S.skipR = true; }
     const s = dgStep(S);
-    st(s === 5 ? `Encontramos ${plur(dgRes(S).all.length, 'apoyo', 'apoyos')}.` : `Paso ${s} de 4.`);
+    st(s === 5 ? `Encontramos ${plur(dgRes(S).all.length, 'instrumento', 'instrumentos')}.` : `Paso ${s} de 4.`);
     if (RM.matches) { draw('enter'); return; }
     b.classList.add('sel');
     $$('.ix-qs li,.ix-sl li,.ix-all', pan).forEach(x => { if (!x.contains(b)) x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, delay: 60, easing: 'ease-out', fill: 'forwards' }); });
@@ -1346,14 +1388,14 @@ function vInicio(parts, q) {
         <img src="img/u-industria.webp" alt="" width="1600" height="1000" fetchpriority="high">
         <div class="hero-in">
           <p class="crumb"><span>Uruguay Innova</span><span aria-hidden="true">/</span><span>Apoyos a empresas</span></p>
-          <h1 id="h-ini" class="warm"><span class="g">Encontrá los apoyos</span> para hacer crecer tu empresa</h1>
+          <h1 id="h-ini" class="warm"><span class="g">Encontrá los instrumentos</span> para hacer crecer tu empresa</h1>
           <form class="ask" id="ask-h" role="search" style="margin-top:26px">
             <label for="q-h">Buscá por lo que querés lograr</label>
             <div class="ask-in"><input id="q-h" type="search" placeholder="Ej.: exportar, contratar personal, proteger mi marca" autocomplete="off"><button class="btn">Buscar</button></div>
-            <p class="hint">Busca en ${L.length} líneas de apoyo y ${SV.length} servicios públicos.</p>
+            <p class="hint">Busca en ${L.length} instrumentos y ${SV.length} servicios de apoyo.</p>
           </form>
           <div class="hero-cta"><a class="btn ghost plus" href="#/agenda">Ver convocatorias abiertas</a></div>
-          ${saved ? `<div class="resume"><span>Tenés una ruta de apoyos guardada en este navegador.</span><a class="btn sm sec2" href="${esc(saved)}">Retomar mi ruta</a></div>` : ''}
+          ${saved ? `<div class="resume"><span>Tenés una ruta de instrumentos guardada en este navegador.</span><a class="btn sm sec2" href="${esc(saved)}">Retomar mi ruta</a></div>` : ''}
         </div>
       </div>
     </section>
@@ -1361,7 +1403,7 @@ function vInicio(parts, q) {
       <aside class="fcard" aria-labelledby="h-fc" data-reveal>
         <div class="thumb"><img src="img/u-robotica.webp" alt="" loading="lazy" width="400" height="400"></div>
         <div style="display:grid;gap:12px">
-          <h2 id="h-fc"><span class="g">Encontrá tu apoyo</span> en cuatro preguntas</h2>
+          <h2 id="h-fc"><span class="g">Encontrá tu instrumento</span> en cuatro preguntas</h2>
           <p>Contanos qué querés lograr, cómo te presentás y a qué sector pertenecés. Te mostramos qué podés pedir hoy y quién lo ofrece.</p>
           <ol class="steps5"><li>Objetivo</li><li>Necesidad</li><li>Cómo te presentás</li><li>Sector</li></ol>
           <div><a class="btn plus" href="#/diagnostico">Empezar</a></div>
@@ -1376,9 +1418,9 @@ function vInicio(parts, q) {
     ${cabezalHTML()}
 
     ${SV.length ? `<section class="wrap sv-home" aria-labelledby="h-svh" data-reveal>
-      <div class="sv-home-t"><p class="sc-k">Además de los apoyos</p><h2 id="h-svh"><span class="g">Servicios públicos</span> abiertos todo el año</h2>
+      <div class="sv-home-t"><p class="sc-k">Además de los instrumentos</p><h2 id="h-svh"><span class="g">Servicios de apoyo</span> abiertos todo el año</h2>
         <p>Trámites, certificados, información de mercados y asesoramiento que pedís cuando los necesitás, sin esperar un llamado. Por ejemplo: Certificado Pyme, VUCE, TU Exporta, registro de marcas o Vía Trabajo.</p>
-        <a class="btn sec2" href="#/servicios">Ver los ${SV.length} servicios públicos</a></div>
+        <a class="btn sec2" href="#/servicios">Ver los ${SV.length} servicios de apoyo</a></div>
       <ul class="sv-home-c">${['SRV-006', 'SRV-009', 'SRV-018', 'SRV-035'].map(k => { const s = SVB[k]; return s ? `<li><a href="#/servicios?cat=${encodeURIComponent(s.cat)}"><img src="img/m/${k}.svg" alt="" width="400" height="170" loading="lazy"><b>${esc(SV_CAT_T[s.cat])}</b></a></li>` : ''; }).join('')}</ul>
     </section>` : ''}
 `,
@@ -1396,7 +1438,7 @@ const diag = { step: 0, a: { o: [], t: '', coop: false, art: false, e: '', s: ''
 function vDiag(parts, q) {
   if (q.get('nuevo') === '1' || NEED[q.get('o')]) { diag.step = 0; diag.a = { o: NEED[q.get('o')] ? [q.get('o')] : [], t: '', coop: false, art: false, e: '', s: '', p: '' }; }
   return { title: 'Diagnóstico', crumbs: [['#/diagnostico', 'Diagnóstico']], html: `
-    ${phead(`<p class="kick">Diagnóstico guiado</p><h1 id="h-dg"><span class="g">Armemos</span> tu ruta de apoyos</h1>
+    ${phead(`<p class="kick">Diagnóstico guiado</p><h1 id="h-dg"><span class="g">Armemos</span> tu ruta de instrumentos</h1>
       <p class="lede">Cinco preguntas cortas. No pedimos datos personales y tus respuestas quedan solo en esta página.</p>`)}<div class="wrap">
       <form class="wiz" id="wiz" novalidate></form>
     </div>`, after: () => drawStep() };
@@ -1415,7 +1457,7 @@ function drawStep() {
     { h: '¿De qué tamaño es tu empresa?', help: 'Contá a las personas que trabajan de forma estable. Los rangos son orientativos: cada institución usa su propia definición.', body: optList('t', 'radio', SIZES, a.t) +
       `<div class="extra"><p class="fl">Además (opcional)</p><label class="check"><input type="checkbox" name="coop"${a.coop ? ' checked' : ''}> Somos una cooperativa</label><label class="check"><input type="checkbox" name="art"${a.art ? ' checked' : ''}> Soy artesana o artesano</label></div>` },
     { h: '¿En qué etapa está?', help: 'Elegí la que mejor la describa hoy.', body: optList('e', 'radio', STAGES, a.e) },
-    { h: '¿En qué sector trabaja?', help: 'Algunos apoyos son solo para ciertos sectores. Si no está el tuyo, elegí «Otro sector».', body: `<div class="field"><label for="s">Sector</label><select id="s" name="s"><option value="">Elegí un sector</option>${SECTORS.map(s => `<option${a.s === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}<option value="otro"${a.s === 'otro' ? ' selected' : ''}>Otro sector (comercio, servicios u otro)</option></select></div>` },
+    { h: '¿En qué sector trabaja?', help: 'Algunos instrumentos son solo para ciertos sectores. Si no está el tuyo, elegí «Otro sector».', body: `<div class="field"><label for="s">Sector</label><select id="s" name="s"><option value="">Elegí un sector</option>${SECTORS.map(s => `<option${a.s === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}<option value="otro"${a.s === 'otro' ? ' selected' : ''}>Otro sector (comercio, servicios u otro)</option></select></div>` },
     { h: '¿Ya tenés un proyecto?', help: 'Las convocatorias competitivas piden un proyecto formulado; otras arrancan con un diagnóstico.', body: optList('p', 'radio', PROJ, a.p) }
   ][i];
   f.innerHTML = `
@@ -1424,7 +1466,7 @@ function drawStep() {
     <p class="wiz-err" id="wiz-err" role="alert" hidden></p>
     <div class="wiz-nav">
       <button type="button" class="btn sec2" id="w-back"${i === 0 ? ' disabled' : ''}>← Anterior</button>
-      <button type="submit" class="btn${i === N - 1 ? ' warm plus' : ''}">${i === N - 1 ? 'Ver mi ruta de apoyos' : 'Siguiente →'}</button>
+      <button type="submit" class="btn${i === N - 1 ? ' warm plus' : ''}">${i === N - 1 ? 'Ver mi ruta de instrumentos' : 'Siguiente →'}</button>
     </div>`;
   const err = msg => { const e = $('#wiz-err'); e.textContent = msg; e.hidden = !msg; };
   if (i === 0) f.addEventListener('change', limit3);
@@ -1450,7 +1492,7 @@ function readAnswers(q) {
   return { o: (q.get('o') || '').split(',').filter(x => NEED[x]), t: q.get('t') || '', e: q.get('e') || '', s: q.get('s') || '', p: q.get('p') || '', coop: q.get('c') === '1', art: q.get('a') === '1' };
 }
 
-/* ---------- 3. Tu ruta de apoyos ---------- */
+/* ---------- 3. Tu ruta de instrumentos ---------- */
 function match(l, a) {
   const p = l.perf || [];
   const fitsSize = p.includes(a.t) || (a.coop && p.includes('cooperativa')) || (a.art && p.includes('artesano'));
@@ -1484,8 +1526,8 @@ const GROUPS = [
 ];
 function filtersHTML(list, f, opts = {}) {
   const insts = [...new Set(list.map(x => x.l.inst))].sort();
-  return `<form class="filters" id="filters" aria-label="Filtrar apoyos">
-    <fieldset><legend>Tipo de apoyo</legend><div class="chips">${Object.entries(TIPO).map(([k, t]) => `<button type="button" class="chip" data-tipo="${k}" aria-pressed="${f.tipo.includes(k)}">${esc(t)}</button>`).join('')}</div></fieldset>
+  return `<form class="filters" id="filters" aria-label="Filtrar instrumentos">
+    <fieldset><legend>Tipo de instrumento</legend><div class="chips">${Object.entries(TIPO).map(([k, t]) => `<button type="button" class="chip" data-tipo="${k}" aria-pressed="${f.tipo.includes(k)}">${esc(t)}</button>`).join('')}</div></fieldset>
     <div><label class="fl" for="f-inst">Institución</label><select id="f-inst"><option value="">Todas</option>${insts.map(i => `<option${f.inst === i ? ' selected' : ''}>${esc(i)}</option>`).join('')}</select></div>
     <div>${opts.estado ? `<label class="fl" for="f-est">Estado</label><select id="f-est"><option value="">Todos</option>${GROUPS.map(g => `<option value="${g[0]}"${f.est === g[0] ? ' selected' : ''}>${esc(g[1])}</option>`).join('')}</select>` : ''}
       <label class="check"><input type="checkbox" id="f-tope"${f.tope ? ' checked' : ''}> Solo con tope informado</label></div>
@@ -1508,26 +1550,26 @@ function groupsHTML(list, limit) {
     const g = list.filter(x => group(x.l) === k);
     const shown = limit[k] ? g : g.slice(0, 6);
     return `<section class="group" aria-labelledby="g-${k}">
-      <div class="group-h"><h2 id="g-${k}">${t}</h2><span class="n">${g.length} ${g.length === 1 ? 'apoyo' : 'apoyos'}</span><p>${d}</p></div>
-      ${g.length ? `<ul class="cards">${shown.map((x, k) => card(x.l, x.why, k)).join('')}</ul>` : '<p class="empty">No hay apoyos en este grupo con tus respuestas y filtros.</p>'}
+      <div class="group-h"><h2 id="g-${k}">${t}</h2><span class="n">${g.length} ${g.length === 1 ? 'instrumento' : 'instrumentos'}</span><p>${d}</p></div>
+      ${g.length ? `<ul class="cards">${shown.map((x, k) => card(x.l, x.why, k)).join('')}</ul>` : '<p class="empty">No hay instrumentos en este grupo con tus respuestas y filtros.</p>'}
       ${g.length > shown.length ? `<button class="btn sec2 more" type="button" data-more="${k}">Ver ${g.length - shown.length} más</button>` : ''}
     </section>`;
   }).join('');
 }
 function vRuta(parts, q) {
   const a = readAnswers(q);
-  if (!a.o.length || !a.t) return { title: 'Tu ruta de apoyos', crumbs: [['#/ruta', 'Tu ruta de apoyos']], html: `${phead(`<h1><span class="g">Tu ruta</span> de apoyos</h1>`)}<div class="wrap"><div class="empty">Todavía no respondiste el diagnóstico. <a href="#/diagnostico?nuevo=1">Empezalo acá</a>.</div></div>` };
+  if (!a.o.length || !a.t) return { title: 'Tu ruta de instrumentos', crumbs: [['#/ruta', 'Tu ruta de instrumentos']], html: `${phead(`<h1><span class="g">Tu ruta</span> de instrumentos</h1>`)}<div class="wrap"><div class="empty">Todavía no respondiste el diagnóstico. <a href="#/diagnostico?nuevo=1">Empezalo acá</a>.</div></div>` };
   Object.assign(diag.a, a); diag.step = 0;
   const all = L.map(l => match(l, a)).filter(Boolean).sort((x, y) => y.score - x.score || (timing(x.l).d || 9e15) - (timing(y.l).d || 9e15));
   const f = { tipo: [], inst: '', tope: false, est: '' }; const limit = {};
   const st = STAGES.find(s => s.id === a.e), sz = SIZES.find(s => s.id === a.t), pr = PROJ.find(s => s.id === a.p);
   const ans = [...a.o.map(o => NEED[o]), sz && sz.t, a.coop && 'Cooperativa', a.art && 'Artesana/o', st && st.t, a.s === 'otro' ? 'Otro sector' : a.s, pr && ('Proyecto: ' + pr.t.toLowerCase())].filter(Boolean);
   const counts = GROUPS.map(([k]) => all.filter(x => group(x.l) === k).length);
-  return { title: 'Tu ruta de apoyos', crumbs: [['#/diagnostico', 'Diagnóstico'], ['#/ruta', 'Tu ruta de apoyos']], html: `
+  return { title: 'Tu ruta de instrumentos', crumbs: [['#/diagnostico', 'Diagnóstico'], ['#/ruta', 'Tu ruta de instrumentos']], html: `
     ${phead(`
         <p class="kick">Resultado del diagnóstico</p>
-        <h1><span class="g">Tu ruta</span> de apoyos</h1>
-        <p class="lede">Encontramos <b>${all.length}</b> apoyos que coinciden con tus respuestas: <b>${counts[0]}</b> para postular ahora, <b>${counts[1]}</b> que abren pronto y <b>${counts[2]}</b> para más adelante. Están ordenados por coincidencia.</p>
+        <h1><span class="g">Tu ruta</span> de instrumentos</h1>
+        <p class="lede">Encontramos <b>${all.length}</b> instrumentos que coinciden con tus respuestas: <b>${counts[0]}</b> para postular ahora, <b>${counts[1]}</b> que abren pronto y <b>${counts[2]}</b> para más adelante. Están ordenados por coincidencia.</p>
         <ul class="answers" aria-label="Tus respuestas">${ans.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <div class="toolbar">
           <a class="btn sec2 sm" href="#/diagnostico">Editar respuestas</a>
@@ -1541,7 +1583,7 @@ function vRuta(parts, q) {
         ${filtersHTML(all, f)}
         <div id="groups" aria-live="polite">${groupsHTML(all, limit)}</div>
       </div>
-      <div id="sv-cmp">${svBlock(svFor(a), { h: 'Servicios públicos que pueden servirle a tu empresa', d: 'Elegidos según tus respuestas. No son convocatorias: los pedís cuando los necesitás y en general son gratuitos. Varios te preparan para pedir los apoyos de arriba.', href: '#/servicios?' + qsAns(a) })}</div>
+      <div id="sv-cmp">${svBlock(svFor(a), { h: 'Servicios de apoyo que pueden servirle a tu empresa', d: 'Elegidos según tus respuestas. No son convocatorias: los pedís cuando los necesitás y en general son gratuitos. Varios te preparan para pedir los instrumentos de arriba.', href: '#/servicios?' + qsAns(a) })}</div>
     </div>`,
   after(app) {
     const redraw = () => { $('#groups', app).innerHTML = groupsHTML(applyF(all, f), limit); };
@@ -1581,13 +1623,13 @@ function vBuscar(parts, q) {
   const f = { tipo: [], inst: inst0, tope: false, est: '' }; const limit = { ahora: true, pronto: true, despues: true };
   const draw = () => {
     const r = applyF(list, f);
-    return r.length ? `<p class="muted small">${r.length} ${r.length === 1 ? 'apoyo encontrado' : 'apoyos encontrados'}${f.est ? '' : ', primero los que mejor coinciden'}.</p>${lineCards(r.slice(0, 60).map(x => x.l))}` : `<p class="empty">No encontramos apoyos con esas palabras. Probá con otras, elegí un objetivo o <a href="#/diagnostico?nuevo=1">hacé el diagnóstico</a>.${svs.length ? ' Abajo hay servicios públicos que coinciden con tu búsqueda.' : ''}</p>`;
+    return r.length ? `<p class="muted small">${r.length} ${r.length === 1 ? 'instrumento encontrado' : 'instrumentos encontrados'}${f.est ? '' : ', primero los que mejor coinciden'}.</p>${fullCards(r.slice(0, 60).map(x => x.l))}` : `<p class="empty">No encontramos instrumentos con esas palabras. Probá con otras, elegí un objetivo o <a href="#/diagnostico?nuevo=1">hacé el diagnóstico</a>.${svs.length ? ' Abajo hay servicios de apoyo que coinciden con tu búsqueda.' : ''}</p>`;
   };
   const svs = (it.needs.length || it.toks.length) ? SV.map(s => ({ s, sc: svScore(s, it) })).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.s) : [];
-  const svo = { h: 'Servicios públicos relacionados con tu búsqueda' };
-  return { title: 'Buscar apoyos', crumbs: [['#/buscar', 'Buscar apoyos']], html: `
+  const svo = { h: 'Servicios de apoyo relacionados con tu búsqueda' };
+  return { title: 'Buscar instrumentos', crumbs: [['#/buscar', 'Buscar instrumentos']], html: `
     ${phead(`
-        <p class="kick">Buscador</p><h1><span class="g">Buscar</span> apoyos</h1>
+        <p class="kick">Buscador</p><h1><span class="g">Buscar</span> instrumentos</h1>
         <form class="ask" id="ask2" role="search" style="margin-top:16px">
           <label for="q2">Contanos qué necesita tu empresa</label>
           <div class="ask-in"><input id="q2" type="search" value="${esc(text)}" placeholder="Ej.: certificar calidad para vender al Estado" autocomplete="off"><button class="btn">Buscar</button></div>
@@ -1595,8 +1637,8 @@ function vBuscar(parts, q) {
         <div class="ib-root ib-sm" data-v="buscar"></div>
         ${it.needs.length ? `<p class="small" style="margin-top:12px">Entendimos que buscás: ${it.needs.map(n => `<b>${esc(NEED[n])}</b>`).join(', ')}.</p>` : ''}
         <div class="chips" style="margin-top:12px" aria-label="Filtrar por objetivo">${DATA.necesidades.map(n => `<a class="chip" href="#/buscar?nec=${n.id}" aria-pressed="${n.id === nec}">${esc(n.titulo)}</a>`).join('')}</div>
-        ${(it.needs.length || it.toks.length) ? `<p class="small sr-n" style="margin-top:14px"><b>${plur(list.length, 'apoyo', 'apoyos')}</b> y <b>${plur(svs.length, 'servicio público', 'servicios públicos')}</b> coinciden.${svs.length ? ' <button class="lnk" type="button" id="go-sv">Ir a los servicios</button>' : ''}</p>` : ''}
-        <p class="note">El buscador encuentra palabras, raíces y sinónimos frecuentes en las fichas de apoyos y de servicios. No usa inteligencia artificial: probá con lo que querés lograr («contratar», «exportar», «proteger mi marca»).</p>
+        ${(it.needs.length || it.toks.length) ? `<p class="small sr-n" style="margin-top:14px"><b>${plur(list.length, 'instrumento', 'instrumentos')}</b> y <b>${plur(svs.length, 'servicio de apoyo', 'servicios de apoyo')}</b> coinciden.${svs.length ? ' <button class="lnk" type="button" id="go-sv">Ir a los servicios</button>' : ''}</p>` : ''}
+        <p class="note">El buscador encuentra palabras, raíces y sinónimos frecuentes en las fichas de instrumentos y de servicios. No usa inteligencia artificial: probá con lo que querés lograr («contratar», «exportar», «proteger mi marca»).</p>
       `)}<div class="wrap">
       <div class="route-wrap">${filtersHTML(list, f, { estado: true })}<div id="res" aria-live="polite">${draw()}</div></div>
       <div id="sv-cmp">${svBlock(svs, svo)}</div>
@@ -1710,7 +1752,7 @@ function vFicha(parts, q) {
           ${ficha ? `<a class="btn warm" href="${esc(ficha)}" target="_blank" rel="noopener noreferrer">Ir a la web oficial de ${esc(l.inst)}<span class="vh"> (se abre en otra pestaña)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>` : ''}
           <p>La postulación se hace en el sitio de ${esc(I.nombre || l.inst)}. Este portal no recibe solicitudes.</p>
         </div>
-        ${(sv => sv.length ? `<div class="box sv-side"><p class="sc-k">Servicios públicos</p><h2 style="font-size:18px">Te pueden ayudar con este apoyo</h2><ul class="docs">${sv.map(x => `<li><a href="#/servicio/${encodeURIComponent(x.id)}">${esc(x.tit)}</a> <span class="muted small">· ${esc(x.n)} · ${esc(svCosto(x))}</span></li>`).join('')}</ul></div>` : '')(svDeLinea(l))}
+        ${(sv => sv.length ? `<div class="box sv-side"><p class="sc-k">Servicios de apoyo</p><h2 style="font-size:18px">Te pueden ayudar con este instrumento</h2><ul class="docs">${sv.map(x => `<li><a href="#/servicio/${encodeURIComponent(x.id)}">${esc(x.tit)}</a> <span class="muted small">· ${esc(x.n)} · ${esc(svCosto(x))}</span></li>`).join('')}</ul></div>` : '')(svDeLinea(l))}
         ${rel.length ? `<div class="box"><h2 style="font-size:18px">También abiertos para este objetivo</h2><ul class="docs">${rel.map(r => `<li><a href="#/apoyo/${encodeURIComponent(r.id)}">${esc(r.ins)}</a> <span class="muted small">· ${esc(r.inst)}</span></li>`).join('')}</ul></div>` : ''}
       </aside>
     </div>`,
@@ -1768,11 +1810,11 @@ function vAgenda(parts, q) {
   const laneA = g => block('ag-hot', 'Cierran pronto', 'Tenés menos de dos meses para presentarte.', g.cp, `<ul class="ag-l">${g.cp.map(it => row(it, 'cierra')).join('')}</ul>`)
     + block('', 'Abiertos con más tiempo', 'Cierran dentro de más de dos meses.', g.ab, `<ul class="ag-l">${g.ab.map(it => row(it, 'cierra')).join('')}</ul>`)
     + block('ag-perm', 'Abiertos sin fecha de cierre', 'Ventanilla permanente o cierre no publicado: se pueden pedir cuando lo necesites.', g.perm, miniL(g.perm))
-    || '<p class="empty">No hay apoyos abiertos con esos filtros.</p>';
+    || '<p class="empty">No hay instrumentos abiertos con esos filtros.</p>';
   const laneC = g => block('ag-hot ag-soon', 'Abren pronto', 'Abren en los próximos tres meses: es el momento de preparar la postulación.', g.ap, `<ul class="ag-l">${g.ap.map(it => row(it, 'abre')).join('')}</ul>`)
     + block('', 'Más adelante en el año', 'Fechas estimadas a partir de la edición anterior, salvo que digan lo contrario.', g.ad, byMonth(g.ad))
     + block('ag-perm', 'Sin nueva fecha anunciada', 'Cerrados y sin apertura prevista por ahora.', g.sin, miniL(g.sin))
-    || '<p class="empty">No hay apoyos cerrados con esos filtros.</p>';
+    || '<p class="empty">No hay instrumentos cerrados con esos filtros.</p>';
   /* línea de tiempo: seis meses desde la fecha de corte */
   const T0 = REF, T1 = new Date(REF.getFullYear(), REF.getMonth() + 6, REF.getDate()), SPAN = T1 - T0;
   const pct = d => Math.max(0, Math.min(100, (d - T0) / SPAN * 100));
@@ -1802,7 +1844,7 @@ function vAgenda(parts, q) {
         <p class="lede">Primero, lo que está abierto y cierra pronto. Después, lo que está cerrado y abre en los próximos meses. Datos al ${fdl(REF)}.</p>
         <div class="ib-root ib-sm" data-v="agenda"></div>`)}
     <div class="wrap ag2">
-      <div class="ag-sum" role="tablist" aria-label="Estado de los apoyos" data-lane="${lane}">${sum(counts(g0))}</div>
+      <div class="ag-sum" role="tablist" aria-label="Estado de los instrumentos" data-lane="${lane}">${sum(counts(g0))}</div>
       <form class="ag-f" id="agf" aria-label="Filtrar la agenda">
         <label><span>Objetivo</span><select id="a-nec"><option value="">Todos</option>${DATA.necesidades.map(n => `<option value="${n.id}"${f.nec === n.id ? ' selected' : ''}>${esc(n.titulo)}</option>`).join('')}</select></label>
         <label><span>Institución</span><select id="a-inst"><option value="">Todas</option>${insts.map(i => `<option${f.inst === i ? ' selected' : ''}>${esc(i)}</option>`).join('')}</select></label>
@@ -1858,7 +1900,7 @@ function vInst() {
         <p class="acudir">${esc(i.acudir)}</p>
         <div class="nums"><span><b>${esc(i.lineas)}</b>líneas</span><span><b>${esc(i.disponibles)}</b>abiertas al corte</span></div>
         <ul class="mini-needs" aria-label="Objetivos que cubre">${(i.nec || []).map(n => `<li>${esc(NEED[n] || n)}</li>`).join('')}</ul>
-        <div class="row"><a class="btn sm" href="#/buscar?inst=${encodeURIComponent(i.id)}">Ver sus apoyos</a>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Sitio oficial<span class="vh"> de ${esc(i.sigla)} (se abre en otra pestaña)</span></a>` : ''}</div>
+        <div class="row"><a class="btn sm" href="#/buscar?inst=${encodeURIComponent(i.id)}">Ver sus instrumentos</a>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Sitio oficial<span class="vh"> de ${esc(i.sigla)} (se abre en otra pestaña)</span></a>` : ''}</div>
       </li>`; }).join('')}
       </ul>
     </div>` };
@@ -1870,7 +1912,7 @@ function vAsesor(parts, q) {
   const l = BY[q.get('l')];
   return { title: 'Hablar con un asesor', crumbs: [['#/asesor', 'Hablar con un asesor']], html: `
     ${phead(`<p class="kick">Derivación</p><h1><span class="g">Hablar</span> con un asesor</h1>
-        <p class="lede">Contanos qué necesitás y te derivamos a quien pueda ayudarte a elegir el apoyo y preparar la postulación.</p>`)}<div class="wrap" style="max-width:820px">
+        <p class="lede">Contanos qué necesitás y te derivamos a quien pueda ayudarte a elegir el instrumento y preparar la postulación.</p>`)}<div class="wrap" style="max-width:820px">
       <div class="mock" role="note"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
         <div><b>Esto es una maqueta.</b> El formulario no envía ni guarda nada. Sirve para probar qué datos pediría la derivación y cómo se vería la respuesta.</div></div>
       <div id="as-out">
@@ -1909,7 +1951,7 @@ function vAsesor(parts, q) {
 }
 
 function vNoEncontrado() {
-  return { title: 'Página no encontrada', crumbs: [['#/', 'No encontrada']], html: `${phead(`<h1><span class="g">No encontramos</span> esa página</h1><p class="lede">Puede que el enlace esté incompleto. <a href="#/">Volvé al inicio</a> o <a href="#/buscar">buscá un apoyo</a>.</p>`)}<div class="wrap"></div>` };
+  return { title: 'Página no encontrada', crumbs: [['#/', 'No encontrada']], html: `${phead(`<h1><span class="g">No encontramos</span> esa página</h1><p class="lede">Puede que el enlace esté incompleto. <a href="#/">Volvé al inicio</a> o <a href="#/buscar">buscá un instrumento</a>.</p>`)}<div class="wrap"></div>` };
 }
 
 boot();
