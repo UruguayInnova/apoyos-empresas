@@ -154,7 +154,7 @@ export default function Banner({ base = 'img/inst/', v = 'home' }) {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <section ref={ref} className={'ib ib-' + v} aria-label="Instituciones que ofrecen los apoyos">
+      <section ref={ref} className={'ib ib-' + v} aria-label="Instituciones que ofrecen los instrumentos">
         <p className="ib-k"><span>Uruguay Innova · Apoyos a empresas</span>
           {!reduce && fin && <button type="button" className="ib-re" onClick={replay}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v3h3" /></svg>Ver de nuevo</button>}
         </p>
@@ -164,7 +164,7 @@ export default function Banner({ base = 'img/inst/', v = 'home' }) {
           {INST.map((it, i) => {
             const p = pos(i);
             const props = fin
-              ? { href: '#/buscar?inst=' + encodeURIComponent(it.id), title: 'Ver los apoyos de ' + it.n, 'aria-label': limpio(it.rol) + ': ver los apoyos de ' + it.n }
+              ? { href: '#/buscar?inst=' + encodeURIComponent(it.id), title: 'Ver los instrumentos de ' + it.n, 'aria-label': limpio(it.rol) + ': ver los instrumentos de ' + it.n }
               : { tabIndex: -1, 'aria-hidden': true };
             const color = sc.k === 'entra' && i === sc.i;
             return (
